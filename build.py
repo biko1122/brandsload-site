@@ -486,6 +486,12 @@ def security_files():
              "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
              "  Cross-Origin-Opener-Policy: same-origin", ""]
     with open(os.path.join(OUT, "_headers"), "w", encoding="utf-8") as fh: fh.write(chr(10).join(lines))
+    # Vercel reads vercel.json at the repository root instead of _headers
+    import json
+    hdrs = [{"key": l.split(": ", 1)[0].strip(), "value": l.split(": ", 1)[1]} for l in lines[1:] if ": " in l]
+    cfg = {"framework": None, "buildCommand": "", "installCommand": "", "outputDirectory": "site", "cleanUrls": True,
+           "headers": [{"source": "/(.*)", "headers": hdrs}]}
+    with open(os.path.join(os.path.dirname(OUT), "vercel.json"), "w", encoding="utf-8") as fh: fh.write(json.dumps(cfg, indent=2) + chr(10))
 
 if __name__ == "__main__":
     home(); [service_page(s) for s in SERVICES]; venture(); pricing(); work(); about(); book(); legal_pages(); notfound(); seo_files(); security_files()
