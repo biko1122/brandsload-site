@@ -106,6 +106,11 @@ T = {
 "An AI-native agency that ships in days, not months.": ("Une agence native de l'IA qui livre en jours, pas en mois.", "وكالة أصلية في الذكاء الاصطناعي تُنجز في أيام لا في أشهر."),
 "Not sure which one? Choose Venture Studio if you are starting from an idea and need strategy, design, the build and the launch. Choose Rapid MVP if you already know what to build and only need it built.": ("Un doute ? Choisissez Venture Studio si vous partez d'une idée et avez besoin de stratégie, de design, de la réalisation et du lancement. Choisissez Rapid MVP si vous savez déjà quoi construire et avez seulement besoin de le faire construire.", "لست متأكداً؟ اختر Venture Studio إذا بدأت من فكرة وتحتاج إلى الاستراتيجية والتصميم والبناء والإطلاق. واختر Rapid MVP إذا كنت تعرف ما تريد بناءه وتحتاج فقط إلى تنفيذه."),
 "Opens in a new tab": ("S'ouvre dans un nouvel onglet", "يفتح في تبويب جديد"),
+"No.": ("N°", "رقم"),
+"Service": ("Service", "الخدمة"),
+"From $7,500 · 30 days": ("À partir de 7 500 $ · 30 jours", "ابتداءً من 7,500$ · 30 يوماً"),
+"A Sky-blue shipping parcel with a Brandsload label": ("Un colis bleu ciel avec une étiquette Brandsload", "طرد شحن بلون السماء الزرقاء عليه ملصق براندزلود"),
+"A laptop showing the Brandsload website": ("Un ordinateur portable affichant le site Brandsload", "حاسوب محمول يعرض موقع براندزلود"),
 "Built by people who build.": ("Conçu par des gens qui construisent.", "من بناة يبنون."),
 "Our founders run these companies. Each card opens the live site.": ("Nos fondateurs dirigent ces entreprises. Chaque carte ouvre le site en ligne.", "مؤسسونا يديرون هذه الشركات. كل بطاقة تفتح الموقع المباشر."),
 "View all work": ("Voir toutes les réalisations", "عرض كل الأعمال"),
@@ -396,7 +401,7 @@ def translate_html(doc, lang, missing):
         if p == "<!--/nt-->": skip = False; out.append(p); continue
         if skip or p.startswith(("<script", "<style", "<!--")): out.append(p); continue
         p = re.sub(r">([^<>]+)<", node, p)
-        p = re.sub(r'\b((?:aria-label|alt|placeholder|title|content))="([^"]+)"', attr, p)
+        p = re.sub(r'\b((?:aria-label|alt|placeholder|title|content|data-kicker|data-title|data-sub))="([^"]+)"', attr, p)
         out.append(p)
     return "".join(out)
 

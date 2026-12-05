@@ -37,3 +37,10 @@ Method: read all JavaScript and build code; searched for dangerous sinks (`inner
 3. Fill the bracketed facts in the Privacy policy: legal entity, address, privacy email, hosting, booking, analytics and form providers, retention periods. Have a lawyer review it in all three languages. It is a draft written from what the site does today, not legal advice. The Terms and Cookie policy pages were removed on request; cover liability and ownership of delivered work in quotes or contracts.
 4. When an analytics tool is added, load it only after `bl-cookie` is `all`, and list its cookies in the Privacy policy's cookie section.
 5. Keep the old WordPress site patched until it is switched off, and redirect its old addresses to the new pages.
+
+## Addendum: redesign (3D hero)
+
+- New third-party code is self-hosted: Three.js r180 (MIT, `site/assets/vendor/`). No CDN, no new origins. The CSP is unchanged: scripts are same-origin only (the hero module is loaded by `site/assets/hero/boot.js` after the page has loaded and the browser is idle). Tested with the generated headers: no violations, WebGL runs.
+- The 3D laptop hero and the three demo scenes (`site/assets/hero/`, `site/assets/demo3d/`) are same-origin ES modules, loaded only after the page is idle or when a demo button is pressed. They draw the page's own text on canvases, send nothing anywhere, and are skipped when the browser asks to save data. Clicking the 3D screen only navigates to links that already exist in the page.
+- The hero reads only the page's own text (service names from the manifest) and draws it on a canvas. It sends nothing anywhere.
+- Fonts (Archivo, JetBrains Mono, Noto Kufi Arabic) are self-hosted. Reference photo for the 3D model: CC BY 2.0 (credit in `.img2threejs/reference/CREDITS.txt`, not shipped).

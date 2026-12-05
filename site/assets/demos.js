@@ -62,6 +62,14 @@
   /* Escape text for HTML text AND attribute contexts */
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   function el(html) { var t = d.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; }
+  /* 3D layer: each demo mounts a small Three.js scene (loaded only now, on request) and feeds it events */
+  function emit(stage, detail) { try { stage.dispatchEvent(new CustomEvent("bl3d", { detail: detail })); } catch (e) {} }
+  function mount3d(kind, stage, opts) {
+    var host = stage.querySelector(".d3");
+    var c = navigator.connection;
+    if (!host || (c && c.saveData)) { if (host) host.remove(); return Promise.resolve(false); }
+    return import("./demo3d/demo3d.js").then(function (m) { return m.mount(kind, host, opts || {}); }).then(function () { return true; }, function () { host.remove(); return false; });
+  }
   var bk = d.querySelector('a[href$="book"]');
   var BOOK = bk && /^(\.\.\/)*book$/.test(bk.getAttribute("href")) ? bk.getAttribute("href") : "book";
 
@@ -105,7 +113,7 @@
   };
 
   function chatDemo(stage) {
-    stage.innerHTML = '<div class="chat-ui">' +
+    stage.innerHTML = '<div class="chat-ui"><div class="d3" aria-hidden="true"></div>' +
       '<div class="chat-top"><span class="av" aria-hidden="true"></span><div><b>' + esc(L.assistant) + '</b><small>' + esc(L.online) + '</small></div>' +
       '<div class="seg" role="group" aria-label="' + esc(L.channel) + '"><button type="button" aria-pressed="true" data-ch="web">' + esc(L.web) + '</button><button type="button" aria-pressed="false" data-ch="wa">' + esc(L.wa) + '</button></div></div>' +
       '<div class="demo-log" aria-live="polite"><div class="msg a" dir="auto" style="animation:none;opacity:1;transform:none">' + esc(L.hi) + '</div></div>' +
@@ -120,7 +128,7 @@
     stage.querySelectorAll(".seg button").forEach(function (b) {
       b.addEventListener("click", function () {
         stage.querySelectorAll(".seg button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-        ui.classList.toggle("wa", b.dataset.ch === "wa"); track("demo_chat_channel", b.dataset.ch);
+        ui.classList.toggle("wa", b.dataset.ch === "wa"); track("demo_chat_channel", b.dataset.ch); emit(stage, { type: "channel", ch: b.dataset.ch });
       });
     });
     function say(cls, text, extra) {
@@ -128,7 +136,7 @@
       if (extra) m.appendChild(extra); log.appendChild(m); log.scrollTop = log.scrollHeight;
     }
     function ask(q) {
-      if (busy || !q.trim()) return; busy = true; say("u", q); input.value = "";
+      if (busy || !q.trim()) return; busy = true; say("u", q); input.value = ""; emit(stage, { type: "user", text: q }); emit(stage, { type: "typing" });
       var rl = /[؀-ۿ]/.test(q) ? "ar" : (LANG === "ar" ? "en" : LANG), hit = null;
       KB.forEach(function (k) { if (!hit && k.re.test(q)) hit = k; });
       var typing = el('<div class="typing" aria-label="' + esc(L.typing) + '"><i></i><i></i><i></i></div>'); log.appendChild(typing); log.scrollTop = log.scrollHeight;
@@ -136,11 +144,12 @@
         typing.remove();
         var text = hit ? hit[rl] : FALLBACK[rl], extra = null;
         if (hit && hit.handoff) extra = el('<div style="margin-top:8px"><a class="btn btn-primary btn-sm" href="' + BOOK + '" data-track="book_call" data-detail="demo-chat-handoff">' + esc(L.book) + '</a></div>');
-        say("a", text, extra); busy = false; track("demo_chat_ask", hit ? "answered" : "fallback"); ctaBar(stage, L.ctaChat);
+        say("a", text, extra); emit(stage, { type: "bot", text: text }); busy = false; track("demo_chat_ask", hit ? "answered" : "fallback"); ctaBar(stage, L.ctaChat);
       }, reduce ? 50 : 900);
     }
     form.addEventListener("submit", function (e) { e.preventDefault(); ask(input.value); });
     input.focus({ preventScroll: true });
+    mount3d("chat", stage, { greeting: L.hi });
   }
 
   /* ============ 2. Shoppable video store ============ */
@@ -151,7 +160,7 @@
   var LEN = 12;
   function videoDemo(stage) {
     var PAUSE = '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>', PLAY = '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>';
-    stage.innerHTML = '<div class="vd"><div class="ph-frame" dir="ltr" role="group" aria-label="' + esc(L.video) + '">' +
+    stage.innerHTML = '<div class="vd"><div class="d3" aria-hidden="true"></div><div class="ph-frame" dir="ltr" role="group" aria-label="' + esc(L.video) + '">' +
       '<div class="scene"></div><div class="vprod" id="vprod"></div>' +
       '<div class="vtop"><div class="vprog"><i></i></div><button class="vpp" type="button" aria-label="' + esc(L.pause) + '">' + PAUSE + '</button></div>' +
       '<div class="vcap">' + esc(L.sample) + '</div>' +
@@ -168,14 +177,14 @@
       bar.style.width = (t / LEN * 100) + "%";
       var it = ITEMS.filter(function (i) { return t >= i.from && t < i.to; })[0] || null;
       if (it !== cur && !sheet.classList.contains("on")) {
-        cur = it; prod.innerHTML = it ? ART[it.id] : "";
+        cur = it; prod.innerHTML = it ? ART[it.id] : ""; emit(stage, { type: "item", id: it ? it.id : null });
         tag.classList.toggle("on", !!it);
         if (it) { tag.querySelector("b").textContent = L[it.id]; tag.querySelector("small").textContent = "$" + it.price; }
       }
     }
     function tick() { if (playing && !sheet.classList.contains("on") && !done.classList.contains("on")) { t += 0.1; if (t >= LEN) t = 0; render(); } }
     function setPlay(v) {
-      playing = v; fr.classList.toggle("paused", !v);
+      playing = v; fr.classList.toggle("paused", !v); emit(stage, { type: v ? "play" : "pause" });
       pp.setAttribute("aria-label", v ? L.pause : L.play); pp.innerHTML = v ? PAUSE : PLAY;
     }
     pp.addEventListener("click", function () { setPlay(!playing); });
@@ -190,10 +199,11 @@
       sheet.classList.remove("on"); cartbar.classList.add("on");
       cartbar.querySelector(".n").textContent = cart.length;
       cartbar.querySelector(".t").textContent = "$" + cart.reduce(function (a, b) { return a + b.price; }, 0);
-      track("demo_video_add", it.id); ctaBar(stage, L.ctaVideo);
+      track("demo_video_add", it.id); emit(stage, { type: "add", id: it.id, count: cart.length }); ctaBar(stage, L.ctaVideo);
     });
-    cartbar.addEventListener("click", function () { done.classList.add("on"); track("demo_video_checkout", String(cart.length)); });
+    cartbar.addEventListener("click", function () { done.classList.add("on"); track("demo_video_checkout", String(cart.length)); emit(stage, { type: "checkout" }); });
     t = 2; setPlay(playing); render();
+    mount3d("video", stage, { prices: { mug: "$24", bag: "$32" } }).then(function (ok) { if (ok) { emit(stage, { type: "item", id: cur ? cur.id : null }); if (!playing) emit(stage, { type: "pause" }); } });
     timer = setInterval(function () { if (!d.body.contains(fr)) clearInterval(timer); else tick(); }, 100);
   }
 
@@ -214,16 +224,18 @@
   };
   function flowDemo(stage) {
     var leads = LEADS[LANG] || LEADS.en;
-    stage.innerHTML = '<div class="fl"><div><h4>' + esc(L.pick) + '</h4><div class="enq" role="group" aria-label="' + esc(L.enqs) + '"></div><button class="btn btn-primary btn-sm" type="button" data-run>' + esc(L.run) + '</button></div>' +
+    stage.innerHTML = '<div class="d3" aria-hidden="true"></div><div class="fl"><div><h4>' + esc(L.pick) + '</h4><div class="enq" role="group" aria-label="' + esc(L.enqs) + '"></div><button class="btn btn-primary btn-sm" type="button" data-run>' + esc(L.run) + '</button></div>' +
       '<div><h4>' + esc(L.watch) + '</h4><div class="steps2" aria-live="polite"></div></div></div>';
     var enq = stage.querySelector(".enq"), steps = stage.querySelector(".steps2"), run = stage.querySelector("[data-run]"), sel = 0, tmr = [];
+    mount3d("flow", stage, {});
     leads.forEach(function (l, i) {
       var b = el('<button type="button" class="opt" aria-pressed="' + (i === 0) + '"></button>'); b.textContent = l.label; enq.appendChild(b);
-      b.addEventListener("click", function () { sel = i; enq.querySelectorAll(".opt").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); reset(); });
+      b.addEventListener("click", function () { sel = i; enq.querySelectorAll(".opt").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); reset(); emit(stage, { type: "select", score: l.score }); });
     });
-    function reset() { tmr.forEach(clearTimeout); tmr = []; steps.innerHTML = ""; run.disabled = false; run.textContent = L.run; }
+    function reset() { tmr.forEach(clearTimeout); tmr = []; steps.innerHTML = ""; run.disabled = false; run.textContent = L.run; emit(stage, { type: "reset" }); }
     run.addEventListener("click", function () {
       reset(); run.disabled = true; track("demo_flow_run", leads[sel].score);
+      emit(stage, { type: "start", score: leads[sel].score, steps: [L.s1, L.s2, L.s3, L.s4] });
       var l = leads[sel], rows = [
         [L.s1, esc(L.s1d)],
         [L.s2, "<b>" + esc(L.need) + ":</b> " + esc(l.need) + " · <b>" + esc(L.budget) + ":</b> " + esc(l.budget) + " · <b>" + esc(L.timing) + ":</b> " + esc(l.timing)],
@@ -232,7 +244,7 @@
       ];
       rows.forEach(function (r, i) {
         var s = el('<div class="step"><i>' + (i + 1) + "</i><div>" + esc(r[0]) + "<small>" + r[1] + "</small></div></div>"); steps.appendChild(s);
-        tmr.push(setTimeout(function () { s.classList.add("on"); if (i === rows.length - 1) { run.disabled = false; run.textContent = L.again; ctaBar(stage, L.ctaFlow); } }, reduce ? 0 : 700 + i * 900));
+        tmr.push(setTimeout(function () { s.classList.add("on"); emit(stage, { type: "step", i: i }); if (i === rows.length - 1) { emit(stage, { type: "done", score: l.score }); run.disabled = false; run.textContent = L.again; ctaBar(stage, L.ctaFlow); } }, reduce ? 0 : 700 + i * 900));
       });
     });
   }

@@ -202,9 +202,10 @@ def page(file, title, desc, body, current="", ld=None, crumbs=None, noindex=Fals
 {alts}{og}
 <link rel="icon" href="{{A}}assets/app-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{A}}assets/app-icon-180.png">
-<link rel="preload" href="{{A}}assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{{A}}assets/fonts.css?v={VER}">
+<link rel="preload" href="{{A}}assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{{A}}assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>{'<link rel="preload" href="{A}assets/fonts/noto-kufi-arabic-900.ttf" as="font" type="font/ttf" crossorigin>' if lang == "ar" else ""}<link rel="stylesheet" href="{{A}}assets/fonts.css?v={VER}">
 <link rel="stylesheet" href="{{A}}assets/style.css?v={VER}">
 <link rel="stylesheet" href="{{A}}assets/demos.css?v={VER}">
+<link rel="stylesheet" href="{{A}}assets/dispatch.css?v={VER}">
 <script>try{{var t=localStorage.getItem("bl-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
 {jsonld(objs, lang)}</head>
 <body>
@@ -214,7 +215,7 @@ def page(file, title, desc, body, current="", ld=None, crumbs=None, noindex=Fals
 </main>
 {footer()}
 <script src="{{A}}assets/app.js?v={VER}" defer></script>
-{('<script src="{A}assets/demos.js?v=' + VER + '" defer></script>') if file == "index.html" else ""}
+{('<script src="{A}assets/demos.js?v=' + VER + '" defer></script><script src="{A}assets/hero/boot.js?v=' + VER + '" defer></script>') if file == "index.html" else ""}
 </body></html>'''
         miss = set()
         doc = i18n.translate_html(doc, lang, miss)
@@ -222,6 +223,7 @@ def page(file, title, desc, body, current="", ld=None, crumbs=None, noindex=Fals
         if lang != "en": MISSING[lang] |= miss
         doc = doc.replace("{R}", R).replace("{A}", A)
         doc = clean_links(doc)
+        doc = re.sub(r'(<span class="eyebrow">[^<]*</span>)\s*(<h[12][^>]*>.*?</h[12]>)', r'\2\1', doc, flags=re.S)
         rel = ("" if lang == "en" else lang + "/") + file
         path = os.path.join(OUT, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -243,6 +245,19 @@ def cards_by_group():
         items = [(SERVICES.index(s) + 1, s) for s in SERVICES if s["group"] == g]
         out += f'<div class="group-label">{g}</div><div class="cards">' + "".join(service_card(s, i) for i, s in items) + "</div>"
     return out
+
+def service_manifest():
+    n = [0]
+    out = '<div class="manifest"><div class="mtop" aria-hidden="true"><span>No.</span><span>Service</span><span>Price</span><span>Delivery</span><span></span></div>'
+    for g in GROUPS:
+        out += f'<div class="mgroup"><h3 class="mhead">{g}</h3>'
+        for s in [x for x in SERVICES if x["group"] == g]:
+            n[0] += 1; i = n[0]; unit = f" {s['unit']}" if s["unit"] else ""
+            out += (f'<a class="mrow" href="{{R}}services/{s["slug"]}.html" data-track="service_card" data-detail="{s["slug"]}"><span class="mno num">0{i}</span>'
+                    f'<span class="mname"><b>{html.escape(s["name"])}</b><small>{s["short"]}</small></span>'
+                    f'<span class="mrate num" data-price="{s["slug"]}">{s["price"]}{unit}</span><span class="mtime num">{s["time"]}</span><span class="mgo">{ICON["arrow"]}</span></a>')
+        out += "</div>"
+    return out + '</div>'
 
 def final_cta(src):
     return f'''<section class="band on-band section" id="book"><div class="wrap">
@@ -274,18 +289,20 @@ def home():
     demos = visuals.demos()
     body = f'''
 <section class="hero"><div class="blob" aria-hidden="true"></div><div class="wrap hero-grid">
- <div><span class="eyebrow">AI-native technology agency</span>
+ <div>
  <h1>Build smarter. <span class="hl">Grow faster.</span></h1>
  <p class="lead">AI-powered digital solutions for ambitious businesses. Six fixed-price services, shipped in 5 to 30 days.</p>
  <div class="ctas"><a class="btn btn-primary" href="{{R}}book.html" data-track="book_call" data-detail="hero">Book a 15-minute call</a><a class="btn btn-ghost" href="{{R}}pricing.html" data-track="see_prices" data-detail="hero">See prices</a></div>
- <div class="strip"><!-- VERIFY: "Agency since 2012" comes from the old site footer 2012-2020 --><span>Agency since 2012</span><span>Founders of Komrz</span><span>Prices published</span></div></div>
- {visuals.HERO}
+ <div class="strip"><!-- VERIFY: "Agency since 2012" comes from the old site footer 2012-2020 --><span>AI-native technology agency</span><span>Agency since 2012</span><span>Founders of Komrz</span><span>Prices published</span></div></div>
+ <div class="parcel rv" data-hero3d>
+  <img class="p-light" src="{{A}}assets/hero/poster-light.webp" width="1200" height="1200" alt="A laptop showing the Brandsload website" fetchpriority="high">
+  <img class="p-dark" src="{{A}}assets/hero/poster-dark.webp" width="1200" height="1200" alt="" loading="lazy"></div>
 </div></section>
 
 <section class="section" id="services" style="padding-top:24px"><div class="wrap">
  <div class="shead rv"><h2>Six services. One price each.</h2><p>Prices and timelines are on the page, not behind a quote.</p></div>
- {cards_by_group()}
- <p style="margin-top:28px"><a class="btn btn-ghost" href="{{R}}pricing.html" data-track="all_pricing" data-detail="home-services">Compare all prices {ICON["arrow"]}</a></p>
+ {service_manifest()}
+ <p class="mfoot" style="margin-top:0;border:2px solid var(--ink);border-top:0;border-radius:0 0 10px 10px"><a class="btn btn-ghost" href="{{R}}pricing.html" data-track="all_pricing" data-detail="home-services">Compare all prices {ICON["arrow"]}</a><span class="barcode" aria-hidden="true"></span></p>
 </div></section>
 
 <section class="band on-band section" id="venture"><div class="wrap vs-grid">
@@ -337,6 +354,7 @@ def service_page(s):
         eg = s["short"]
     body = f'''
 <section class="hero"><div class="blob" aria-hidden="true"></div><div class="wrap">
+ <div class="waybill" aria-hidden="true"><small>Price</small><b class="num">{s["price"]}</b><small>{unit.strip() if unit.strip() else "Delivery"}</small><b class="num">{s["time"]}</b><span class="barcode"></span></div>
  <p class="crumb"><a href="{{R}}index.html">Home</a> / <a href="{{R}}pricing.html">Services</a> / {name}</p>
  <span class="eyebrow">{s["group"]}</span><h1 style="font-size:clamp(2.3rem,6vw,4.2rem);max-width:16ch">{name}</h1>
  <p class="lead">{s["desc"]}</p>

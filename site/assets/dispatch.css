@@ -1,0 +1,237 @@
+/* Brandsload 2.0 "Dispatch" layer: the packing room. Loaded after style.css and demos.css.
+   Sky palette stays; this layer adds the parcel language: stamped headlines, tape, labels, manifests, perforations. */
+@font-face{font-family:"Archivo";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/archivo-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Archivo";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/archivo-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/jetbrains-mono-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Noto Kufi Arabic";font-style:normal;font-weight:900;font-display:swap;src:url(fonts/noto-kufi-arabic-900.ttf) format("truetype");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0898-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+
+:root{
+  --display:"Archivo","Noto Kufi Arabic","Manrope",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+  --tape:repeating-linear-gradient(-45deg,#8CC8FF 0 12px,#EAF4FF 12px 24px);
+  --paper:#F7FBFF; --perf:#A9C9EC; --stamp:#0B63D6;
+  --lift:0 1px 0 rgba(11,31,58,.05),0 18px 34px -18px rgba(11,31,58,.30);
+}
+[data-theme="dark"]{--tape:repeating-linear-gradient(-45deg,#0B63D6 0 12px,#0B1F3A 12px 24px);--paper:#0F2036;--perf:#2A4A75;--stamp:#8CC8FF;--lift:0 1px 0 rgba(255,255,255,.04),0 18px 34px -16px rgba(0,0,0,.7)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tape:repeating-linear-gradient(-45deg,#0B63D6 0 12px,#0B1F3A 12px 24px);--paper:#0F2036;--perf:#2A4A75;--stamp:#8CC8FF;--lift:0 1px 0 rgba(255,255,255,.04),0 18px 34px -16px rgba(0,0,0,.7)}}
+
+/* Stamped type */
+h1,h2,h3,h4{font-family:var(--display)}
+h1,h2{font-weight:900;letter-spacing:-.035em;line-height:1}
+h1{font-size:clamp(2.7rem,7.4vw,5.6rem)}
+h2{font-size:clamp(2rem,4.8vw,3.4rem)}
+h3{font-weight:800;letter-spacing:-.02em}
+[dir="rtl"] h1,[dir="rtl"] h2{letter-spacing:0;line-height:1.25}
+.hero h1 .hl{color:var(--link);background:none;-webkit-text-fill-color:currentColor}
+::selection{background:var(--royal);color:#fff}
+[data-theme="dark"] ::selection{background:#8CC8FF;color:#07101F}
+html{scrollbar-color:var(--royal) var(--bg-2)}
+a{text-underline-offset:.22em;text-decoration-thickness:2px}
+
+/* Stamps: used for the tagline and proof strip, never as decoration alone */
+.stamp,.eyebrow{display:inline-flex;align-items:center;gap:8px;font:700 .78rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--stamp);border:2px solid currentColor;border-radius:6px;padding:8px 12px;transform:rotate(-1.6deg);background:transparent}
+.stamp:nth-child(2n){transform:rotate(1.2deg)}
+[dir="rtl"] .stamp,[dir="rtl"] .eyebrow{letter-spacing:0;text-transform:none;font-family:var(--display);font-weight:900;font-size:.85rem}
+.hero .wrap:not(.hero-grid),.hero-grid>div:first-child{display:flex;flex-direction:column;align-items:flex-start}
+.hero .eyebrow{order:9;margin:26px 0 0}
+.band .eyebrow{color:var(--band-accent)}
+.strip{gap:10px 14px}
+.strip span{font:700 .78rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--stamp);border:2px solid currentColor;border-radius:6px;padding:8px 12px;transform:rotate(-1deg)}
+.strip span:nth-child(2n){transform:rotate(1.1deg)}
+.strip span+span::before{display:none}
+[dir="rtl"] .strip span{letter-spacing:0;text-transform:none;font-family:var(--display);font-weight:900;font-size:.85rem}
+
+/* Tape and perforation */
+.tape{height:14px;background:var(--tape)}
+.perf{border:0;border-top:2px dashed var(--perf);margin:0}
+.barcode{height:30px;width:min(100%,190px);background:repeating-linear-gradient(90deg,var(--text) 0 2px,transparent 2px 4px,var(--text) 4px 5px,transparent 5px 8px,var(--text) 8px 11px,transparent 11px 12px,var(--text) 12px 13px,transparent 13px 17px)}
+.band .barcode{background:repeating-linear-gradient(90deg,var(--on-band) 0 2px,transparent 2px 4px,var(--on-band) 4px 5px,transparent 5px 8px,var(--on-band) 8px 11px,transparent 11px 12px,var(--on-band) 12px 13px,transparent 13px 17px)}
+
+/* Hero: headline left, the parcel bleeds off the right */
+.hero{padding-block:clamp(28px,5vw,72px) clamp(40px,6vw,80px);background:var(--bg)}
+.hero .blob{display:none}
+.hero-grid{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(8px,3vw,40px)}
+.hero .lead{max-width:44ch}
+.parcel{position:relative;width:100%;max-width:780px;margin-inline:0 calc(-1 * var(--gut));aspect-ratio:1.05;min-height:320px}
+.parcel::after{content:"";position:absolute;left:12%;right:12%;bottom:7%;height:7%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(11,31,58,.34),transparent 68%);filter:blur(6px);z-index:0}
+[data-theme="dark"] .parcel::after{background:radial-gradient(ellipse at center,rgba(0,0,0,.6),transparent 68%)}
+.parcel>*{position:absolute;inset:0;width:100%;height:100%}
+.parcel img{object-fit:contain;z-index:1}
+.parcel .p-dark{display:none}
+[data-theme="dark"] .parcel .p-light{display:none}
+[data-theme="dark"] .parcel .p-dark{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .parcel .p-light{display:none}:root:not([data-theme="light"]) .parcel .p-dark{display:block}}
+.parcel canvas{z-index:2;touch-action:pan-y;cursor:grab}
+.parcel canvas:active{cursor:grabbing}
+.parcel.is-live img{opacity:0;transition:opacity .4s}
+.parcel .p-note{position:absolute;inset:auto 0 0 auto;width:auto;height:auto;font:700 .7rem/1 var(--mono);letter-spacing:.08em;color:var(--muted);z-index:3}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr}.parcel{order:-1;max-width:none;margin-inline:0;aspect-ratio:auto;height:min(72vw,330px);min-height:0}}
+
+/* Services as a manifest, not as equal cards */
+.manifest{border:2px solid var(--ink);border-radius:10px;background:var(--paper);box-shadow:var(--lift);overflow:hidden}
+[data-theme="dark"] .manifest{border-color:var(--perf)}
+.mtop{display:grid;grid-template-columns:3.4rem minmax(0,1fr) 15.5rem 8.5rem 2.5rem;gap:0 20px;padding:12px 22px;background:var(--ink);color:var(--on-band);font:700 .72rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+[dir="rtl"] .mtop{letter-spacing:0;text-transform:none;font-family:var(--display)}
+.mgroup{border-top:2px dashed var(--perf)}
+.mtop+.mgroup{border-top:0}
+.mhead{margin:0;padding:18px 22px 8px;font:800 .95rem/1 var(--display);letter-spacing:.02em;color:var(--muted);text-transform:uppercase}
+[dir="rtl"] .mhead{text-transform:none;letter-spacing:0}
+.mrow{display:grid;grid-template-columns:3.4rem minmax(0,1fr) 15.5rem 8.5rem 2.5rem;gap:0 20px;align-items:center;padding:18px 22px;text-decoration:none;color:var(--text);border-top:1px solid var(--line);transition:background .18s,padding .18s}
+.mrow:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.mrow:focus-visible{outline-offset:-3px}
+.mno{font:700 .85rem/1 var(--mono);color:var(--link);letter-spacing:.06em}
+.mname b{display:block;font:800 clamp(1.15rem,2.2vw,1.55rem)/1.1 var(--display);letter-spacing:-.02em}
+.mname small{display:block;margin-top:5px;color:var(--muted);font-size:.95rem;max-width:56ch}
+.mrate{font:800 1.2rem/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mtime{font:700 .9rem/1.2 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.mgo{justify-self:end;color:var(--link);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.mrow:hover .mgo{transform:translateX(4px)}
+[dir="rtl"] .mgo{transform:scaleX(-1)}
+[dir="rtl"] .mrow:hover .mgo{transform:scaleX(-1) translateX(4px)}
+.mfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:16px 22px;border-top:2px dashed var(--perf)}
+@media (max-width:820px){
+  .mtop{display:none}
+  .mrow{grid-template-columns:3.4rem minmax(0,1fr) 2rem;gap:6px 14px;padding:16px 16px}
+  .mrate{grid-column:2;white-space:normal}.mtime{grid-column:2}.mgo{grid-column:3;grid-row:1}
+  .mhead{padding-inline:16px}.mfoot{padding-inline:16px}
+}
+
+/* Related and legacy cards become tickets */
+.card{border-radius:10px;border:2px solid var(--ink);background:var(--paper);box-shadow:var(--lift)}
+[data-theme="dark"] .card{border-color:var(--perf)}
+.card:hover{transform:translateY(-3px) rotate(-.3deg)}
+.card .no{font-family:var(--mono)}
+.card h3{font-family:var(--display)}
+.chip{font-family:var(--mono);font-weight:700;border-radius:6px}
+
+/* Venture Studio: the pallet label */
+.band{background:var(--band)}
+.band::before{display:none}
+.band .bigprice{position:relative;background:var(--paper);color:var(--text);border:2px solid var(--ink);border-radius:10px;padding:26px 28px 22px;box-shadow:0 24px 40px -20px rgba(0,0,0,.55);transform:rotate(1.2deg);max-width:420px}
+[dir="rtl"] .band .bigprice{transform:rotate(-1.2deg)}
+.band .bigprice small{font:700 .75rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.band .bigprice::after{content:"";display:block;margin-top:18px;height:30px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 12px,var(--ink) 12px 13px,transparent 13px 17px)}
+[data-theme="dark"] .band .bigprice::after{background:repeating-linear-gradient(90deg,#EAF4FF 0 2px,transparent 2px 4px,#EAF4FF 4px 5px,transparent 5px 8px,#EAF4FF 8px 11px,transparent 11px 12px,#EAF4FF 12px 13px,transparent 13px 17px)}
+.band .bigprice{font-family:var(--display);font-weight:900;font-size:clamp(3.4rem,8vw,5.6rem);letter-spacing:-.04em;line-height:1}
+.band .bigprice small{display:block;margin-bottom:10px}
+.band .chip{border-radius:6px}
+
+/* Work: parcels with a taped corner */
+.work{position:relative;border-radius:10px;border:2px solid var(--ink);background:var(--paper);box-shadow:var(--lift);overflow:visible}
+[data-theme="dark"] .work{border-color:var(--perf)}
+.work::before{content:"";position:absolute;top:-9px;inset-inline-start:22px;width:74px;height:20px;background:var(--tape);opacity:.9;transform:rotate(-4deg);z-index:2;border-radius:2px}
+.work .shot{border-radius:8px 8px 0 0;overflow:hidden}
+.work .meta .dom{font-family:var(--mono);font-weight:700}
+.work:hover{transform:translateY(-4px) rotate(-.4deg)}
+
+/* Closing dispatch desk */
+#book.band{border-top:0;position:relative}
+#book.band::after{content:"";position:absolute;inset:0 0 auto 0;height:14px;background:var(--tape)}
+.cal,.book .cal{border-radius:10px;border:2px solid var(--ink)}
+
+/* Footer */
+.ftr{position:relative}
+.ftr::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;background:var(--tape)}
+
+/* Header polish */
+.btn{border-radius:8px;font-family:var(--display);font-weight:800;letter-spacing:.01em}
+.btn-primary{box-shadow:0 6px 14px -6px rgba(11,31,58,.45)}
+.btn-primary:hover{box-shadow:0 8px 18px -6px rgba(11,31,58,.5)}
+.btn-primary:active{box-shadow:none}
+.btn-ghost{border-width:2px;border-color:var(--ink)}
+[data-theme="dark"] .btn-ghost{border-color:var(--perf)}
+.btn-ghost:hover{background:var(--ink);color:var(--on-band);border-color:var(--ink)}
+[data-theme="dark"] .btn-ghost:hover{background:var(--perf);color:#fff}
+
+/* One authored moment: stamps press down once */
+@media (prefers-reduced-motion:no-preference){
+  .strip span,.hero .eyebrow{animation:press .5s cubic-bezier(.2,.9,.2,1) both}
+  .strip span:nth-child(2){animation-delay:.12s}.strip span:nth-child(3){animation-delay:.24s}
+  @keyframes press{from{opacity:0;transform:scale(1.22) rotate(-4deg)}to{opacity:1}}
+}
+
+.vs-grid>div:first-child{display:flex;flex-direction:column;align-items:flex-start}
+.vs-grid .eyebrow{order:3;margin:0 0 22px}.vs-grid h2{order:1}.vs-grid .lead{order:2}.vs-grid .incl{order:4}.vs-grid .btn{order:5}
+.mrate{white-space:normal}
+
+/* Section labels stay for screen readers but no longer sit above headings as kickers */
+.section .eyebrow,.band:not(.vs-band) .eyebrow:not(.keep){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:0}
+.hero .eyebrow,.vs-grid .eyebrow{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;border:2px solid currentColor;padding:8px 12px}
+
+/* Deliverables as a packing slip: ruled lines, square ticks */
+.deliv{gap:0;border:2px solid var(--ink);border-radius:10px;background:var(--paper);box-shadow:var(--lift);overflow:hidden}
+[data-theme="dark"] .deliv{border-color:var(--perf)}
+.deliv li{background:transparent;border:0;border-radius:0;border-top:2px dashed var(--perf);padding:16px 20px;font-weight:700}
+.deliv li:first-child{border-top:0}
+.deliv li::before{border-radius:4px;background-color:var(--primary)}
+
+/* How it works: one ticket cut into three stubs */
+.steps{gap:0;border:2px solid var(--ink);border-radius:10px;background:var(--paper);box-shadow:var(--lift);overflow:hidden}
+[data-theme="dark"] .steps{border-color:var(--perf)}
+.steps>*{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-inline-start:2px dashed var(--perf)!important;padding:26px 26px 28px}
+.steps>*:first-child{border-inline-start:0!important}
+@media (max-width:820px){.steps>*{border-inline-start:0!important;border-top:2px dashed var(--perf)!important}.steps>*:first-child{border-top:0!important}}
+
+/* Callouts: full tinted box, no side bar */
+.callout,[dir="rtl"] .callout{border:2px dashed var(--perf);background:color-mix(in srgb,var(--accent) 12%,var(--surface));border-radius:10px}
+
+/* Demos in the packing-room language */
+.tabs{gap:10px}
+.tab{border-radius:6px;border:2px solid var(--ink);background:var(--paper);font-family:var(--mono);font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;transform:rotate(-.6deg)}
+.tab:nth-child(2n){transform:rotate(.7deg)}
+[dir="rtl"] .tab{font-family:var(--display);font-weight:900;letter-spacing:0;text-transform:none;font-size:.95rem}
+[data-theme="dark"] .tab{border-color:var(--perf)}
+.tab[aria-selected="true"]{background:var(--royal);color:#fff;border-color:var(--ink)}
+[data-theme="dark"] .tab[aria-selected="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.demo{border:2px solid var(--ink);border-radius:10px;background:var(--paper);box-shadow:var(--lift);gap:0;padding:0;overflow:hidden}
+[data-theme="dark"] .demo{border-color:var(--perf)}
+.demo-copy{padding:clamp(22px,3vw,40px)}
+.demo-stage{border:0;border-radius:0;border-inline-start:2px dashed var(--perf);background:var(--bg-2)}
+@media (max-width:820px){.demo-stage{border-inline-start:0;border-top:2px dashed var(--perf)}}
+.vid{border-radius:8px;border:2px solid var(--ink);background:var(--tape)}
+[data-theme="dark"] .vid{border-color:var(--perf)}
+.vid .play{border-radius:6px;background:var(--paper);border:2px solid var(--ink)}
+
+/* Pricing as one manifest */
+.ptable{gap:0;border:2px solid var(--ink);border-radius:10px;background:var(--paper);box-shadow:var(--lift);overflow:hidden}
+[data-theme="dark"] .ptable{border-color:var(--perf)}
+.prow{border:0;border-radius:0;background:transparent;border-top:2px dashed var(--perf);box-shadow:none}
+.prow:first-child{border-top:0}
+.prow:hover{background:color-mix(in srgb,var(--accent) 22%,transparent);box-shadow:none;border-color:var(--perf)}
+.prow h3{font-family:var(--display);font-weight:900}
+.prow .big{font-family:var(--display);font-weight:900}
+.prow .big small{font-family:var(--mono)}
+.fbtn{border-radius:6px;border:2px solid var(--ink);background:var(--paper);font-family:var(--mono);font-weight:700;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+[data-theme="dark"] .fbtn{border-color:var(--perf)}
+[dir="rtl"] .fbtn{font-family:var(--display);font-weight:900;letter-spacing:0;text-transform:none;font-size:.95rem}
+.fbtn[aria-pressed="true"]{background:var(--royal);color:#fff;border-color:var(--ink)}
+[data-theme="dark"] .fbtn[aria-pressed="true"]{background:var(--primary);color:var(--on-primary)}
+
+/* Page-label eyebrows stay for screen readers only */
+.hero .eyebrow{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:0}
+
+/* Service pages: a waybill label on the right of the hero */
+.hero .wrap{position:relative}
+.waybill{display:none}
+@media (min-width:1000px){
+  .waybill{display:block;position:absolute;inset-inline-end:var(--gut);top:clamp(36px,6vw,80px);width:min(340px,30%);background:var(--paper);color:var(--text);border:2px solid var(--ink);border-radius:10px;padding:22px 24px 20px;box-shadow:var(--lift);transform:rotate(1.4deg)}
+  [dir="rtl"] .waybill{transform:rotate(-1.4deg)}
+  [data-theme="dark"] .waybill{border-color:var(--perf)}
+  .waybill small{display:block;font:700 .72rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:14px}
+  .waybill small:first-child{margin-top:0}
+  .waybill b{display:block;margin-top:6px;font:900 clamp(1.4rem,2.2vw,2rem)/1.05 var(--display);letter-spacing:-.03em}
+  .waybill .barcode{display:block;margin-top:18px;width:100%}
+}
+/* Bigger parcel stage so the carton fills the first viewport */
+@media (min-width:901px){.parcel{width:calc(100% + 9vw);max-width:none;margin-inline-end:-9vw;margin-inline-start:-3vw}}
+
+/* 3D scenes inside the demos */
+.d3{position:relative;width:100%;height:210px;flex:none;border-bottom:2px dashed var(--perf)}
+.d3:empty{display:none}
+.vd{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:center}
+.vd .d3{width:min(326px,100%);height:270px;border:0;flex:0 1 326px}
+@media (max-width:640px){.vd .d3{height:220px;flex-basis:100%}}
+.chat-ui .d3{background:linear-gradient(var(--bg-2),transparent)}
+/* the laptop is wide: give the stage a wider frame so it fills it */
+@media (min-width:901px){.parcel{aspect-ratio:1.05;width:calc(100% + 12vw);margin-inline-end:-12vw}}
+@media (max-width:900px){.parcel{height:min(62vw,300px)}}

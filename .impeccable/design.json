@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T00:00:00Z",
+  "title": "Design System: Brandsload",
+  "extensions": {
+    "colorMeta": {
+      "royal": {"role":"primary","displayName":"Carton Royal","canonical":"#0B63D6","tonalRamp":["#052C66","#073F8F","#0A52B0","#0B63D6","#2379E6","#5A9BEA","#8CC8FF","#EAF4FF"]},
+      "sky-300": {"role":"secondary","displayName":"Tape Blue","canonical":"#8CC8FF","tonalRamp":["#0B63D6","#2379E6","#4F9BF0","#6DB3FA","#8CC8FF","#B3DBFF","#D3E9FF","#EAF4FF"]},
+      "ink": {"role":"neutral","displayName":"Dispatch Ink","canonical":"#0B1F3A","tonalRamp":["#07101F","#0B1F3A","#1E3556","#2A4A75","#41536E","#7F9CCB","#A9C9EC","#C9DEF5"]},
+      "sky-50": {"role":"neutral","displayName":"Sky Ground","canonical":"#EAF4FF","tonalRamp":["#C9DEF5","#D6E8FA","#E0EEFC","#EAF4FF","#F2F8FF","#F6FAFF","#F7FBFF","#FFFFFF"]},
+      "paper": {"role":"neutral","displayName":"Paper","canonical":"#F7FBFF","tonalRamp":["#0F2036","#12233E","#0E1B31","#EAF4FF","#F2F8FF","#F6FAFF","#F7FBFF","#FFFFFF"]},
+      "ok": {"role":"tertiary","displayName":"Dispatch Green","canonical":"#0B7A4B","tonalRamp":["#064A2D","#0B7A4B","#2A9568","#5FD3A0","#8FE3BF","#BFF0DA","#DDF8EC","#F0FCF6"]}
+    },
+    "typographyMeta": {
+      "display": {"displayName":"Stamped Display","purpose":"Hero H1 only, Archivo 900."},
+      "headline": {"displayName":"Headline","purpose":"Section H2, Archivo 900."},
+      "title": {"displayName":"Title","purpose":"H3 and service names, Archivo 800."},
+      "body": {"displayName":"Body","purpose":"Manrope reading text, 17px."},
+      "label": {"displayName":"Tracking Label","purpose":"JetBrains Mono caps for numbers, times, tabs and stamps."}
+    },
+    "shadows": [
+      {"name":"lift","value":"0 1px 0 rgba(11,31,58,.05), 0 18px 34px -18px rgba(11,31,58,.30)","purpose":"Printed sheets: manifest, ticket, slip, work card, demo. Dark: 0 1px 0 rgba(255,255,255,.04), 0 18px 34px -16px rgba(0,0,0,.7)."},
+      {"name":"ambient","value":"0 1px 2px rgba(11,31,58,.06), 0 12px 32px -12px rgba(11,31,58,.18)","purpose":"Menus, cookie bar, legacy device frame."},
+      {"name":"pallet-drop","value":"0 24px 40px -20px rgba(0,0,0,.55)","purpose":"Venture Studio price label on the navy band."},
+      {"name":"button-lift","value":"0 6px 14px -6px rgba(11,31,58,.45)","purpose":"Primary button."}
+    ],
+    "motion": [
+      {"name":"stamp-press","value":"0.5s cubic-bezier(.2,.9,.2,1) both, 0.12s stagger","purpose":"Proof stamps press in once; disabled under reduced motion."},
+      {"name":"row-arrow","value":"0.2s cubic-bezier(.2,.8,.2,1)","purpose":"Manifest arrow nudge 4px on row hover."},
+      {"name":"card-lift","value":"0.2s, translateY(-3px to -4px) rotate(-0.3 to -0.4deg)","purpose":"Ticket and work-card hover."},
+      {"name":"reveal","value":"0.6s ease, translateY(18px)","purpose":"Scroll reveal (.rv); off under reduced motion."}
+    ],
+    "breakpoints": [
+      {"name":"nav","value":"1100px"},
+      {"name":"stack","value":"900px"},
+      {"name":"manifest-mobile","value":"820px"},
+      {"name":"mobile-bar","value":"760px"},
+      {"name":"demo-inner","value":"640px"}
+    ]
+  },
+  "components": [
+    {"name":"Primary Button","kind":"button","refersTo":"button-primary","description":"Royal fill, 8px corner, Archivo 800; the one primary action.","html":"<button class=\"ds-btn-primary\">Book a 15-minute call</button>","css":".ds-btn-primary{background:#0B63D6;color:#fff;min-height:48px;padding:0 24px;border:2px solid transparent;border-radius:8px;font:800 1rem/1 Archivo,Manrope,system-ui,sans-serif;letter-spacing:.01em;box-shadow:0 6px 14px -6px rgba(11,31,58,.45);cursor:pointer;transition:background .18s,transform .18s}.ds-btn-primary:hover{background:#0A52B0;transform:translateY(-1px)}.ds-btn-primary:focus-visible{outline:3px solid #0B63D6;outline-offset:3px}.ds-btn-primary:active{transform:none;box-shadow:none}"},
+    {"name":"Ghost Button","kind":"button","refersTo":"button-ghost","description":"Ink-outlined secondary action (WhatsApp, secondary CTA).","html":"<button class=\"ds-btn-ghost\">WhatsApp</button>","css":".ds-btn-ghost{background:transparent;color:#0B1F3A;min-height:48px;padding:0 24px;border:2px solid #0B1F3A;border-radius:8px;font:800 1rem/1 Archivo,Manrope,system-ui,sans-serif;cursor:pointer;transition:background .18s,color .18s}.ds-btn-ghost:hover{background:#0B1F3A;color:#EAF4FF}.ds-btn-ghost:focus-visible{outline:3px solid #0B63D6;outline-offset:3px}"},
+    {"name":"Stamp","kind":"chip","refersTo":"stamp","description":"Outlined rotated mono caps for proof facts.","html":"<span class=\"ds-stamp\">Agency since 2012</span>","css":".ds-stamp{display:inline-flex;align-items:center;padding:8px 12px;border:2px solid #0B63D6;border-radius:6px;color:#0B63D6;font:700 .78rem/1 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;transform:rotate(-1.6deg)}"},
+    {"name":"Manifest Row","kind":"custom","refersTo":"manifest","description":"Service line: waybill number, name, rate, transit time, on a paper sheet.","html":"<div class=\"ds-manifest\"><div class=\"ds-mtop\">No. / Service / Rate / Transit</div><a class=\"ds-mrow\" href=\"#\"><span class=\"ds-mno\">01</span><span class=\"ds-mname\"><b>Service name</b><small>One-line description</small></span><span class=\"ds-mrate\">$0,000</span><span class=\"ds-mtime\">00 days</span></a></div>","css":".ds-manifest{border:2px solid #0B1F3A;border-radius:10px;background:#F7FBFF;box-shadow:0 1px 0 rgba(11,31,58,.05),0 18px 34px -18px rgba(11,31,58,.30);overflow:hidden;max-width:760px}.ds-mtop{padding:12px 22px;background:#0B1F3A;color:#EAF4FF;font:700 .72rem/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}.ds-mrow{display:grid;grid-template-columns:3rem 1fr 7rem 6rem;gap:0 20px;align-items:center;padding:18px 22px;color:#0B1F3A;text-decoration:none;border-top:1px solid #C9DEF5}.ds-mrow:hover{background:rgba(140,200,255,.22)}.ds-mrow:focus-visible{outline:3px solid #0B63D6;outline-offset:-3px}.ds-mno{font:700 .85rem/1 'JetBrains Mono',monospace;color:#0B63D6}.ds-mname b{display:block;font:800 1.3rem/1.1 Archivo,sans-serif;letter-spacing:-.02em}.ds-mname small{color:#41536E;font-size:.95rem}.ds-mrate{font:800 1.2rem/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}.ds-mtime{font:700 .9rem/1.2 'JetBrains Mono',monospace;color:#41536E;font-variant-numeric:tabular-nums}"},
+    {"name":"Pallet Label","kind":"card","refersTo":"pallet-label","description":"Rotated paper price label with barcode, shown on the navy band.","html":"<div style=\"background:#0B1F3A;padding:40px\"><div class=\"ds-pallet\"><small>From</small>$7,500<i class=\"ds-bar\"></i></div></div>","css":".ds-pallet{background:#F7FBFF;color:#0B1F3A;border:2px solid #0B1F3A;border-radius:10px;padding:26px 28px 22px;max-width:360px;box-shadow:0 24px 40px -20px rgba(0,0,0,.55);transform:rotate(1.2deg);font:900 4rem/1 Archivo,sans-serif;letter-spacing:-.04em}.ds-pallet small{display:block;margin-bottom:10px;font:700 .75rem/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#41536E}.ds-bar{display:block;margin-top:18px;height:30px;background:repeating-linear-gradient(90deg,#0B1F3A 0 2px,transparent 2px 4px,#0B1F3A 4px 5px,transparent 5px 8px,#0B1F3A 8px 11px,transparent 11px 12px,#0B1F3A 12px 13px,transparent 13px 17px)}"},
+    {"name":"Taped Work Card","kind":"card","refersTo":"work-card","description":"Company card with a tape strip on the corner.","html":"<a class=\"ds-work\" href=\"#\"><div class=\"ds-shot\"></div><div class=\"ds-meta\"><b>Company</b><span>company.com</span></div></a>","css":".ds-work{position:relative;display:block;max-width:300px;border:2px solid #0B1F3A;border-radius:10px;background:#F7FBFF;box-shadow:0 1px 0 rgba(11,31,58,.05),0 18px 34px -18px rgba(11,31,58,.30);color:#0B1F3A;text-decoration:none;transition:transform .2s}.ds-work::before{content:'';position:absolute;top:-9px;inset-inline-start:22px;width:74px;height:20px;background:repeating-linear-gradient(-45deg,#8CC8FF 0 12px,#EAF4FF 12px 24px);transform:rotate(-4deg);border-radius:2px}.ds-work:hover{transform:translateY(-4px) rotate(-.4deg)}.ds-shot{aspect-ratio:16/10;background:#F2F8FF;border-bottom:1px solid #C9DEF5;border-radius:8px 8px 0 0}.ds-meta{padding:16px 18px;display:grid;gap:4px}.ds-meta span{font:700 .85rem 'JetBrains Mono',monospace;color:#0B63D6}"},
+    {"name":"Packing Slip","kind":"custom","refersTo":"packing-slip","description":"Deliverables list: ruled sheet, dashed seams, square ticks.","html":"<ul class=\"ds-slip\"><li>Deliverable one</li><li>Deliverable two</li></ul>","css":".ds-slip{list-style:none;margin:0;padding:0;max-width:420px;border:2px solid #0B1F3A;border-radius:10px;background:#F7FBFF;overflow:hidden;box-shadow:0 1px 0 rgba(11,31,58,.05),0 18px 34px -18px rgba(11,31,58,.30)}.ds-slip li{display:flex;gap:14px;padding:16px 20px;font-weight:700;color:#0B1F3A;border-top:2px dashed #A9C9EC}.ds-slip li:first-child{border-top:0}.ds-slip li::before{content:'';flex:none;width:22px;height:22px;margin-top:2px;border-radius:4px;background:#0B63D6}"},
+    {"name":"Tape Band","kind":"custom","refersTo":"","description":"Diagonal Sky tape marking a section edge.","html":"<div class=\"ds-tape\"></div>","css":".ds-tape{height:14px;background:repeating-linear-gradient(-45deg,#8CC8FF 0 12px,#EAF4FF 12px 24px)}"},
+    {"name":"Text Field","kind":"input","refersTo":"field","description":"48px field with royal focus ring.","html":"<input class=\"ds-field\" placeholder=\"Your email\">","css":".ds-field{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1.5px solid #C9DEF5;background:#fff;color:#0B1F3A;font:500 1rem Manrope,system-ui,sans-serif}.ds-field:focus{border-color:#0B63D6;outline:3px solid rgba(11,99,214,.3);outline-offset:0}"}
+  ],
+  "narrative": {
+    "northStar": "The Packing Room",
+    "overview": "A brand is a parcel. Brandsload packs it, labels it and dispatches it on a stated date for a stated price. The shipped site is a packing room and dispatch desk drawn in the Sky palette, in light and dark, with real RTL for Arabic. Surfaces are paper sheets with a 2px ink rule, a soft lift shadow, dashed perforation seams and a 10px corner. Type is heavy Archivo headlines, Manrope reading text and JetBrains Mono for tracking details. The Sky tokens are a brand commitment and all copy and prices are frozen.",
+    "keyCharacteristics": [
+      "Pale Sky ground, navy ink, royal blue for the primary action only.",
+      "Paper sheets with a 2px ink rule, 10px corner, soft lift shadow, dashed perforation seams.",
+      "Diagonal Sky tape bands mark section edges.",
+      "Mono for numbers and tracking; tabular figures for every price and time.",
+      "Stamps are the proof strip, kept few and slightly tilted.",
+      "Dark theme is a navy night-shift of the same room."
+    ],
+    "rules": [
+      {"name":"The Sky Is Fixed Rule","body":"#EAF4FF, #8CC8FF, #0B63D6 and #0B1F3A are a brand commitment. Add tints and night variants around them; never replace or re-hue them.","section":"colors"},
+      {"name":"The One Carton Rule","body":"Royal is the primary action and the active state. Do not introduce a second saturated accent for decoration.","section":"colors"},
+      {"name":"The Both Themes Rule","body":"Every new surface defines light and dark through the existing custom properties; no hard-coded light-only colours on shared surfaces.","section":"colors"},
+      {"name":"The Tabular Rule","body":"Every price, rate, date and transit time uses tabular figures.","section":"typography"},
+      {"name":"The Arabic Rule","body":"In RTL, letter-spacing is 0, uppercase is off, headline line-height rises to 1.25, body to 1.75, and mono labels switch to Archivo/Kufi 900.","section":"typography"},
+      {"name":"The Seam Not The Shadow Rule","body":"Separate regions inside a sheet with a 2px dashed perforation or a 1px hairline, not extra shadows.","section":"elevation"}
+    ],
+    "dos": [
+      "Do keep the Sky tokens (#EAF4FF, #8CC8FF, #0B63D6, #0B1F3A) exact, and keep all copy, prices and delivery times as written.",
+      "Do build printed objects from paper (#F7FBFF / night #0F2036), a 2px ink border, a 10px corner, the lift shadow and dashed perforation seams.",
+      "Do use mono caps for numbers, times, tabs and stamps, and Archivo 900 for headlines; tabular figures for every figure.",
+      "Do give every new surface light, dark and RTL behaviour through the existing properties and logical CSS.",
+      "Do keep tilt under 2deg and reserve the stamp press animation for the proof strip; honour prefers-reduced-motion.",
+      "Do keep touch targets at 44px minimum."
+    ],
+    "donts": [
+      "Don't use a gradient hero with a split headline over a row of equal cards; services stay a manifest.",
+      "Don't add serif italics, cream backgrounds or a second saturated accent.",
+      "Don't letter-space or uppercase Arabic.",
+      "Don't use hard offset shadows; depth is the lift shadow plus a rule.",
+      "Don't rewrite copy, prices or times, or invent proof; demos stay labelled as samples."
+    ]
+  }
+}
