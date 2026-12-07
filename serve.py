@@ -8,6 +8,10 @@ class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k):
         super().__init__(*a, directory=ROOT, **k)
 
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     def do_GET(self):
         p = self.path.split("?")[0].split("#")[0]
         if not p.endswith("/") and not os.path.splitext(p)[1] and os.path.isfile(os.path.join(ROOT, p.lstrip("/") + ".html")):

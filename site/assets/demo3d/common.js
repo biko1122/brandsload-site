@@ -164,7 +164,8 @@ export function createBase(host, cfg) {
     W = w; H = h;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
-    camera.aspect = w / h; cfg.fit(camera.aspect, camera); camera.updateProjectionMatrix();
+    camera.aspect = w / h; cfg.fit(camera.aspect, camera, w, h); camera.updateProjectionMatrix();
+    if (ctx.onResize) ctx.onResize(w, h);
     ctx.invalidate();
   };
   const ro = new ResizeObserver(resize); ro.observe(host);

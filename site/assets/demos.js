@@ -63,12 +63,13 @@
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   function el(html) { var t = d.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; }
   /* 3D layer: each demo mounts a small Three.js scene (loaded only now, on request) and feeds it events */
+  var QV = (d.currentScript && d.currentScript.src.indexOf("?") > -1) ? d.currentScript.src.slice(d.currentScript.src.indexOf("?")) : "";
   function emit(stage, detail) { try { stage.dispatchEvent(new CustomEvent("bl3d", { detail: detail })); } catch (e) {} }
   function mount3d(kind, stage, opts) {
     var host = stage.querySelector(".d3");
     var c = navigator.connection;
     if (!host || (c && c.saveData)) { if (host) host.remove(); return Promise.resolve(false); }
-    return import("./demo3d/demo3d.js").then(function (m) { return m.mount(kind, host, opts || {}); }).then(function () { return true; }, function () { host.remove(); return false; });
+    return import("./demo3d/demo3d.js" + QV).then(function (m) { return m.mount(kind, host, opts || {}); }).then(function (h) { stage._h3d = h; stage._k3d = [kind, opts || {}]; return true; }, function () { host.remove(); return false; });
   }
   var bk = d.querySelector('a[href$="book"]');
   var BOOK = bk && /^(\.\.\/)*book$/.test(bk.getAttribute("href")) ? bk.getAttribute("href") : "book";
@@ -148,7 +149,7 @@
       }, reduce ? 50 : 900);
     }
     form.addEventListener("submit", function (e) { e.preventDefault(); ask(input.value); });
-    input.focus({ preventScroll: true });
+    if (!stage.dataset.auto) input.focus({ preventScroll: true });
     mount3d("chat", stage, { greeting: L.hi });
   }
 
@@ -251,6 +252,54 @@
 
   /* Wire the buttons: demos load only when requested */
   var MAP = { chat: chatDemo, video: videoDemo, flow: flowDemo };
+  /* Switching tabs frees the hidden demo's WebGL scene; opening it again rebuilds the scene and replays what already happened */
+  function replay(st) {
+    var kind = st.dataset.kind, log, ui;
+    if (kind === "chat") {
+      ui = st.querySelector(".chat-ui"); if (!ui) return;
+      emit(st, { type: "channel", ch: ui.classList.contains("wa") ? "wa" : "web" });
+      st.querySelectorAll(".demo-log .msg").forEach(function (m, i) {
+        if (i === 0) return; var t = m.childNodes[0] ? m.childNodes[0].textContent : "";
+        if (t) emit(st, { type: m.classList.contains("u") ? "user" : "bot", text: t });
+      });
+    } else if (kind === "video") {
+      var tag = st.querySelector(".vtag"), n = parseInt((st.querySelector(".vcartbar .n") || {}).textContent, 10) || 0;
+      if (n) emit(st, { type: "add", id: "mug", count: n });
+      else if (tag && tag.classList.contains("on")) emit(st, { type: "item", id: tag.querySelector("b") && tag.querySelector("b").textContent === L.bag ? "bag" : "mug" });
+      if (st.querySelector(".ph-frame.paused")) emit(st, { type: "pause" });
+    } else if (kind === "flow") {
+      var on = st.querySelectorAll(".steps2 .step.on").length, opts = st.querySelectorAll(".enq .opt"), sel = 0, lead;
+      opts.forEach(function (o, i) { if (o.getAttribute("aria-pressed") === "true") sel = i; });
+      lead = (LEADS[LANG] || LEADS.en)[sel];
+      if (lead) emit(st, { type: "select", score: lead.score });
+      if (on && lead) {
+        emit(st, { type: "start", score: lead.score, steps: [L.s1, L.s2, L.s3, L.s4] });
+        for (var i = 0; i < on; i++) emit(st, { type: "step", i: i });
+        if (on === 4) emit(st, { type: "done", score: lead.score });
+      }
+    }
+  }
+  function sync3d() {
+    d.querySelectorAll(".demo-stage").forEach(function (st) {
+      var panel = st.closest(".demo"), hidden = !!(panel && panel.hidden);
+      if (hidden && st._h3d) { try { st._h3d.dispose(); } catch (e) {} st._h3d = null; st._off = true; }
+      else if (!hidden && st._off && st._k3d) { st._off = false; mount3d(st._k3d[0], st, st._k3d[1]).then(function (ok) { if (ok) replay(st); }); }
+    });
+  }
+  /* Demos start by themselves: the open one when the section is reached, each other one when its tab opens */
+  function autoStart() {
+    var b = d.querySelector(".demo:not([hidden]) [data-demo]");
+    if (!b || b.dataset.started) return;
+    b.dataset.started = "1"; var st = b.closest(".demo-stage"); if (st) st.dataset.auto = "1"; b.click();
+  }
+  var demoSec = d.getElementById("demos");
+  if (demoSec) {
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { if (en.some(function (e) { return e.isIntersecting; })) autoStart(); }, { rootMargin: "300px 0px" }).observe(demoSec);
+    else setTimeout(autoStart, 0);
+    demoSec.addEventListener("click", function (e) { if (e.target.closest && e.target.closest('[role="tab"]')) setTimeout(function () { autoStart(); sync3d(); }, 60); });
+    /* on phones, the fixed Book bar steps aside while the demos are on screen so it never covers a demo control */
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { d.body.classList.toggle("demo-view", en.some(function (e) { return e.isIntersecting; })); }, { rootMargin: "-10% 0px -10% 0px" }).observe(demoSec);
+  }
   d.querySelectorAll("[data-demo]").forEach(function (b) {
     b.addEventListener("click", function () {
       var kind = b.dataset.demo, stage = b.closest(".demo-stage");

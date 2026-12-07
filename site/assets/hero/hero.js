@@ -1,8 +1,9 @@
 import * as THREE from "../vendor/three.module.min.js";
-import { createLaptop, readPage } from "./laptop.js";
+const V = new URL(import.meta.url).search; // cache-busting version from the page
+const { createLaptop, readPage } = await import("./laptop.js" + V);
 
 const el = document.querySelector("[data-hero3d]");
-const BASE_YAW = -0.3, BASE_PITCH = 0;
+const BASE_YAW = -0.3, BASE_PITCH = 0, CY = 0.95;
 let started = false;
 
 function start() {
@@ -10,17 +11,23 @@ function start() {
   started = true;
   const mq = (q) => !!(window.matchMedia && matchMedia(q).matches);
   const reduce = mq("(prefers-reduced-motion: reduce)");
+  const phone = mq("(max-width:900px)");
+  const low = phone || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || /[?&]low\b/.test(location.search);
+  const data = readPage();
+  if (!data) return; // no hero copy / service cards on this page: keep the static poster
   let renderer, laptop;
   try {
-    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, premultipliedAlpha: true });
+    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "high-performance" });
     if (!renderer.getContext()) throw new Error("no webgl");
   } catch (e) { return; }
   try {
-    laptop = createLaptop(THREE, { rtl: (document.documentElement.getAttribute("dir") || "").toLowerCase() === "rtl", data: readPage(), anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()) });
+    laptop = createLaptop(THREE, { rtl: (document.documentElement.getAttribute("dir") || "").toLowerCase() === "rtl", data, low, anisotropy: renderer.capabilities.getMaxAnisotropy() });
   } catch (e) { renderer.dispose(); return; }
 
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  if (!low) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
   const cv = renderer.domElement, cs = cv.style;
   cv.setAttribute("aria-hidden", "true"); cv.className = "hero3d-canvas";
   cs.position = "absolute"; cs.inset = "0"; cs.width = "100%"; cs.height = "100%"; cs.display = "block"; cs.touchAction = "pan-y"; cs.cursor = "grab";
@@ -28,33 +35,77 @@ function start() {
   el.appendChild(cv);
 
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, 0.1, 60);
-  scene.add(new THREE.HemisphereLight(0xd5dbe6, 0x3a4458, 1.1));
-  const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(-3, 6, 5); scene.add(key);
-  const fill = new THREE.DirectionalLight(0xffffff, 0.9); fill.position.set(5, 2, 3); scene.add(fill);
-  const rim = new THREE.DirectionalLight(0x3d97ff, 1.9); rim.position.set(3, 3, -5); scene.add(rim); // brand-blue rim light
-  const rim2 = new THREE.DirectionalLight(0x8cc8ff, 1.0); rim2.position.set(-4, 1, -3); scene.add(rim2);
 
-  const holder = new THREE.Group(); laptop.group.position.set(0, 0.02, 0); holder.add(laptop.group); scene.add(holder);
-  // soft contact shadow (alpha only)
-  const sc = document.createElement("canvas"); sc.width = sc.height = 128;
-  const sx = sc.getContext("2d"), gr = sx.createRadialGradient(64, 64, 4, 64, 64, 62);
-  gr.addColorStop(0, "rgba(11,31,58,0.42)"); gr.addColorStop(1, "rgba(11,31,58,0)");
-  sx.fillStyle = gr; sx.fillRect(0, 0, 128, 128);
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 2.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -0.03; scene.add(shadow);
+  // procedural studio environment (emissive softboxes and strips) -> PMREM, used for all reflections
+  (function env() {
+    const pm = new THREE.PMREMGenerator(renderer), s = new THREE.Scene(), disp = [];
+    const room = new THREE.Mesh(new THREE.BoxGeometry(40, 24, 40), new THREE.MeshBasicMaterial({ color: 0x15171b, side: THREE.BackSide })); room.position.y = 8; s.add(room); disp.push(room);
+    const box = (w, h, col, k, x, y, z) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide }));
+      m.position.set(x, y, z); m.lookAt(0, 1, 0); s.add(m); disp.push(m);
+    };
+    box(12, 8, 0xffffff, 5, 0, 12, 2);        // top softbox
+    box(2.5, 14, 0xffffff, 6, -10, 5, 3);     // left strip
+    box(2.5, 14, 0xffffff, 3.5, 10, 5, 2);    // right strip
+    box(14, 2, 0xe4eeff, 2.4, 0, 3, -12);     // cool back strip (rim)
+    box(10, 5, 0xffffff, 1.3, 0, 1.5, 12);    // soft front fill
+    box(10, 3, 0xffffff, 0.6, 0, -2, -8);     // low kicker
+    scene.environment = pm.fromScene(s, 0.03).texture; scene.environmentIntensity = 1;
+    disp.forEach((m) => { m.geometry.dispose(); m.material.dispose(); }); pm.dispose();
+  })();
 
-  const CY = 0.95;
+  // lights: one shadow-casting key for the ground, a soft blue rim
+  const key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(-0.6, 8, 1.2); scene.add(key);
+  if (!low) {
+    key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0006; key.shadow.radius = 5;
+    Object.assign(key.shadow.camera, { left: -3.4, right: 3.4, top: 3.4, bottom: -3.4, near: 1, far: 16 });
+  }
+  const rim = new THREE.DirectionalLight(0x6fb2ff, 0.7); rim.position.set(4, 1, -5); scene.add(rim);
+
+  const holder = new THREE.Group(); laptop.group.position.set(0, 0.02, 0.26); holder.add(laptop.group); scene.add(holder);
+
+  // ground: shadow catcher + baked soft contact shadow that reacts to the float height
+  const GY = -0.03;
+  if (!low) {
+    const catcher = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.ShadowMaterial({ opacity: 0.14 }));
+    catcher.rotation.x = -Math.PI / 2; catcher.position.y = GY; catcher.receiveShadow = true; scene.add(catcher);
+  }
+  const sc = document.createElement("canvas"); sc.width = 256; sc.height = 192;
+  const sx = sc.getContext("2d"); sx.shadowColor = "rgba(8,20,40,0.9)"; sx.shadowBlur = 38; sx.shadowOffsetX = 2000; sx.fillStyle = "#000"; sx.beginPath(); sx.roundRect ? sx.roundRect(-2000 + 50, 56, 156, 80, 22) : sx.rect(-2000 + 50, 56, 156, 80); sx.fill();
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.45), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false, opacity: 0.7 }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = GY + 0.002; scene.add(shadow);
+
   let Wd = 0, Ht = 0;
+  const pts = []; for (const x of [-1.6, 1.6]) { for (const z of [-0.82, 1.34]) { pts.push(new THREE.Vector3(x, 0, z), new THREE.Vector3(x, 0.12, z)); } pts.push(new THREE.Vector3(x, 2.12, -1.34), new THREE.Vector3(x, 0.15, -0.78)); }
+  const tmp = new THREE.Vector3(), mat = new THREE.Matrix4();
+  function extent(yaw, dist) { // NDC x/y extents of the open laptop at this yaw
+    camera.position.set(0, CY + dist * 0.2, dist); camera.lookAt(0, CY - 0.05, 0); camera.updateMatrixWorld();
+    mat.makeRotationY(yaw); const e = { x0: 9, x1: -9, y0: 9, y1: -9 };
+    pts.forEach((p) => { tmp.copy(p).applyMatrix4(mat).project(camera); e.x0 = Math.min(e.x0, tmp.x); e.x1 = Math.max(e.x1, tmp.x); e.y0 = Math.min(e.y0, tmp.y); e.y1 = Math.max(e.y1, tmp.y); });
+    return e;
+  }
   function resize() {
     const r = el.getBoundingClientRect(), w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
     if (w === Wd && h === Ht) return;
     Wd = w; Ht = h;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 1.5 : low ? 1.25 : 2));
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    const half = Math.min(camera.fov / 2, Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect) * 180 / Math.PI) * Math.PI / 180;
-    const dist = 2.2 / Math.sin(half);
-    camera.position.set(0, CY + dist * 0.2, dist); camera.lookAt(0, CY - 0.05, 0);
+    camera.aspect = w / h; camera.clearViewOffset(); camera.updateProjectionMatrix();
+    // fit: the open laptop fills ~90% of the canvas width (and fits the height); stays inside at +-30 degrees of yaw
+    let lo = 4, hi = 40, d = 12;
+    for (let i = 0; i < 24; i++) {
+      d = (lo + hi) / 2; const e = extent(BASE_YAW, d);
+      if ((e.x1 - e.x0) / 2 > 0.9 || (e.y1 - e.y0) / 2 > 0.92) lo = d; else hi = d;
+    }
+    d = hi;
+    const c = extent(BASE_YAW, d), cx = (c.x0 + c.x1) / 2, cy = (c.y0 + c.y1) / 2;
+    for (let i = 0; i < 30; i++) {
+      let ok = true;
+      for (const dy of [-0.52, 0.52]) { const e = extent(BASE_YAW + dy, d); if (Math.max(Math.abs(e.x0 - cx), Math.abs(e.x1 - cx)) > 0.995) ok = false; }
+      if (ok) break; d *= 1.01;
+    }
+    extent(BASE_YAW, d);
+    camera.setViewOffset(w, h, cx * w / 2, -cy * h / 2, w, h); // centre the framing in the canvas
     camera.updateProjectionMatrix();
     frame();
   }
@@ -68,7 +119,7 @@ function start() {
     const sway = reduce || posed ? 0 : Math.sin(clock * 0.4) * 0.07, bob = reduce || posed ? 0 : Math.sin(clock * 0.9) * 0.03;
     holder.rotation.y = BASE_YAW + (posed ? posed.y : sway + oYaw + hYaw);
     holder.rotation.x = BASE_PITCH + (posed ? posed.p : oPitch + hPitch);
-    holder.position.y = bob; shadow.scale.setScalar(1 - bob * 1.2);
+    holder.position.y = bob; shadow.scale.setScalar(1 - bob * 1.4); shadow.material.opacity = 0.7 - bob * 3;
   }
   function step(dt) {
     clock += dt;
@@ -91,9 +142,9 @@ function start() {
   function frame() {
     if (running || onDemand) return;
     onDemand = requestAnimationFrame(() => {
-      onDemand = 0; if (!posed) { /* settle hover/orbit */ }
+      onDemand = 0;
       const more = laptop.update(0.016); place(); render();
-      if (more && laptop.update && !running) frame();
+      if (more && !running) frame();
     });
   }
   const sync = () => (visible && !document.hidden && !frozen ? play() : pause());
@@ -112,7 +163,7 @@ function start() {
   }
   function hover(e) {
     const reg = pick(e);
-    laptop.setHover(reg);
+    laptop.setHover(reg); if (e.pointerType === "mouse") laptop.setSheen(ndc.x);
     cs.cursor = reg ? "pointer" : dragging && orbit ? "grabbing" : "grab";
     frame();
     return reg;
@@ -166,7 +217,12 @@ function start() {
   cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); pause(); el.classList.remove("is-live"); });
 
   // static pose hook (posters/tests): pose(yaw, pitch, open) offsets from the default view; freezes animation and renders one frame
-  el._hero3d = { pose(y, p, o) { frozen = true; pause(); posed = { y: y || 0, p: p || 0 }; laptop.setOpen(o == null ? 1 : o); Wd = 0; resize(); place(); laptop.update(0.016); render(); } };
+  el._hero3d = {
+    low,
+    screenPoint(px, py) { camera.updateMatrixWorld(); holder.updateMatrixWorld(true); const v = new THREE.Vector3((px / laptop.W - 0.5) * 3.04, (0.5 - py / laptop.H) * 1.9, 0); laptop.screen.localToWorld(v); v.project(camera); const r = cv.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; },
+    pose(y, p, o) { frozen = true; pause(); posed = { y: y || 0, p: p || 0 }; laptop.setOpen(o == null ? 1 : o); Wd = 0; resize(); place(); laptop.update(0.016); render(); },
+    bench(n) { const t0 = performance.now(); for (let i = 0; i < n; i++) { clock += 0.016; place(); laptop.update(0.016); render(); } const gl = renderer.getContext(), px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t0) / n; },
+  };
 
   resize();
   laptop.setOpen(reduce ? 1 : 0); place(); laptop.update(0.016); render();

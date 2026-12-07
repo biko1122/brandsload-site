@@ -1,5 +1,5 @@
 // "video" scene: a shoppable product turntable on a round plinth, with a price tag and a cart basket.
-import { THREE, C, clamp, lerp, createBase, rrShape, slab, loadFonts, canvasTex, mat, blobShadow, easeOutBack, easeInOut, fontHead } from "./common.js";
+const { THREE, C, clamp, lerp, createBase, rrShape, slab, loadFonts, canvasTex, mat, blobShadow, easeOutBack, easeInOut, fontHead } = await import("./common.js" + new URL(import.meta.url).search);
 
 function fit(aspect, cam) {
   // content bounds: x -1.8..2.2 (tag..basket), y 0..2.3 (plinth..checkmark); fit both with margin
@@ -23,6 +23,11 @@ export async function build(host, opts) {
     const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.15, 0.28, 28), mat(C.navy, { roughness: 0.45 })); plinth.position.y = 0.14; root.add(plinth);
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 0.96, 0.04, 28), mat(C.light, { roughness: 0.4, emissive: C.light, emissiveIntensity: 0.15 })); disc.position.y = 0.28; root.add(disc);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.025, 6, 40), mat(C.royal, { emissive: C.royal, emissiveIntensity: 0.5 })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.2; root.add(ring);
+
+    // light sweep around the plinth ring + soft product shadow on the plinth top
+    const sweep = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.045, 6, 20, 0.9), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 }));
+    sweep.rotation.x = Math.PI / 2; sweep.position.y = 0.2; root.add(sweep);
+    const pshadow = blobShadow(1.5, 1.5, 0.35); pshadow.position.y = 0.306; pshadow.material.polygonOffset = true; pshadow.material.polygonOffsetFactor = -2; root.add(pshadow);
 
     // products
     const turn = new THREE.Group(); turn.position.y = TOPY + 0.02; root.add(turn);
@@ -156,7 +161,8 @@ export async function build(host, opts) {
       if (cur && cur.userData.spin) { cur.userData.spin[0].rotation.z += ctx.reduced ? 0 : dt * 1.4; cur.userData.spin[1].rotation.z -= ctx.reduced ? 0 : dt * 1.9; }
       const ts = tag.scale.x / 1.4, tw = ctx.damp(ts, tagWant ? 1 : 0.001, 8, dt); tag.scale.setScalar(Math.max(0.001, tw * 1.4)); tag.visible = tw > 0.01;
       tag.position.y = 1.6 + (ctx.reduced ? 0 : Math.sin(t * 1.6) * 0.05); tag.rotation.y = 0.15 + (ctx.reduced ? 0 : Math.sin(t * 0.9) * 0.08);
-      if (!ctx.reduced) ring.rotation.z += dt * 0.2;
+      if (!ctx.reduced) { ring.rotation.z += dt * 0.2; sweep.rotation.z -= dt * 1.6; }
+      const ps = hop.scale.x * (hopping ? 1 : 1); pshadow.scale.setScalar(cur ? Math.max(0.001, ps * (cur.userData.spin ? 0.6 : 1)) : 0.001);
     });
     root.rotation.y = -0.2;
 

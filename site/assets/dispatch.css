@@ -235,3 +235,69 @@ a{text-underline-offset:.22em;text-decoration-thickness:2px}
 /* the laptop is wide: give the stage a wider frame so it fills it */
 @media (min-width:901px){.parcel{aspect-ratio:1.05;width:calc(100% + 12vw);margin-inline-end:-12vw}}
 @media (max-width:900px){.parcel{height:min(62vw,300px)}}
+
+/* Services: dark glass cards (icon tile, category, title, description, delivery pill) */
+#services{background:var(--band);color:var(--on-band);position:relative}
+#services .shead h2{color:var(--on-band)}
+#services .shead p{color:var(--band-muted)}
+.svc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.svc{position:relative;display:flex;flex-direction:column;gap:14px;padding:30px 30px 28px;border-radius:26px;text-decoration:none;color:var(--on-band);
+  border:1px solid rgba(140,200,255,.2);background:linear-gradient(165deg,rgba(23,52,92,.72),rgba(11,31,58,.92));
+  box-shadow:0 18px 40px -24px rgba(0,0,0,.7);transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .2s,background .2s}
+.svc:hover{transform:translateY(-5px);border-color:rgba(140,200,255,.55)}
+.svc:focus-visible{outline-color:#8CC8FF}
+.svc-ico{width:68px;height:68px;border-radius:18px;display:grid;place-items:center;color:#8CC8FF;border:1px solid rgba(140,200,255,.3);background:linear-gradient(160deg,rgba(11,99,214,.38),rgba(11,31,58,.6))}
+.svc-ico svg{width:30px;height:30px}
+.svc-cat{margin-top:8px;font:700 .8rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#8CC8FF}
+[dir="rtl"] .svc-cat{letter-spacing:0;text-transform:none;font-family:var(--display);font-weight:900;font-size:.95rem}
+.svc-name{margin:0;font:900 clamp(1.7rem,2.6vw,2.15rem)/1.08 var(--display);letter-spacing:-.025em;color:#fff}
+.svc-desc{margin:0;color:var(--band-muted);font-size:1.02rem;line-height:1.65;flex:1}
+.svc-pill{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;border:1px solid rgba(140,200,255,.28);background:linear-gradient(100deg,rgba(11,99,214,.5),rgba(11,31,58,.7));font:700 .95rem/1.2 var(--display);color:#fff}
+.svc-pill svg{width:18px;height:18px;color:#8CC8FF;flex:none}
+#services .svc-all{border-color:rgba(140,200,255,.5);color:var(--on-band)}
+#services .svc-all:hover{background:#8CC8FF;color:#0B1F3A;border-color:#8CC8FF}
+@media (max-width:1000px){.svc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.svc-grid{grid-template-columns:1fr}.svc{padding:24px}}
+/* Venture Studio on the home page sits on light ground, since the services section above is dark */
+#venture.band{background:var(--bg-2);color:var(--text)}
+#venture.band h2,#venture.band h3{color:var(--text)}
+#venture.band .lead,#venture.band p{color:var(--muted)}
+#venture.band .incl li{color:var(--text)}
+.vs-art .chip{background:var(--paper);color:var(--text);border-color:var(--ink)}
+.ill svg{width:100%;height:auto;display:block}
+.ill-venture{max-width:460px;margin-inline:auto}
+
+/* Illustrations: colour variables for both themes */
+:root{--ill-ink:#0B1F3A;--ill-royal:#0B63D6;--ill-sky:#8CC8FF;--ill-paper:#F7FBFF;--ill-soft:#EAF4FF}
+[data-theme="dark"]{--ill-ink:#EAF4FF;--ill-royal:#8CC8FF;--ill-sky:#0B63D6;--ill-paper:#0F2036;--ill-soft:#12233E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ill-ink:#EAF4FF;--ill-royal:#8CC8FF;--ill-sky:#0B63D6;--ill-paper:#0F2036;--ill-soft:#12233E}}
+.ill{line-height:0}
+.ill-strip{margin-top:clamp(28px,5vw,56px)}
+.ill-strip .ill{max-width:920px}
+.step-ill{width:min(190px,60%);margin:0 0 14px}
+.cta-ill{position:absolute;inset-inline-end:var(--gut);top:-8px;width:min(360px,30%)}
+#book .cta-ill{--ill-ink:#EAF4FF;--ill-royal:#8CC8FF;--ill-sky:#0B63D6;--ill-paper:#12233E;--ill-soft:#0F2036}
+#book .wrap{position:relative}
+.hero-ill{position:absolute;inset-inline-end:var(--gut);top:clamp(24px,4vw,64px);width:min(380px,32%)}
+.hero-ill-svc{top:auto;bottom:clamp(8px,2vw,28px);width:min(300px,26%)}
+@media (max-width:1000px){.hero-ill,.hero-ill-svc{position:static;width:min(320px,70%);margin-top:24px}.cta-ill{position:static;width:min(300px,70%);margin-bottom:16px}}
+#venture .btn-primary{background:var(--primary);color:var(--on-primary)}
+#venture .btn-primary:hover{background:var(--primary-hover)}
+.hero .ill-strip{width:100%;align-items:stretch}
+.ill-strip .ill{width:100%}
+/* Bigger 3D laptop stage */
+@media (min-width:901px){.hero-grid{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)}.parcel{aspect-ratio:1;width:calc(100% + 10vw);margin-inline-end:-10vw;margin-inline-start:-2vw}}
+@media (max-width:900px){.parcel{height:min(88vw,400px)}}
+@media (max-width:640px){.d3{height:240px}.vd .d3{height:240px}}
+/* the laptop draws its own ground shadow */
+.parcel::after{display:none}
+@media (min-width:901px){.hero-grid{grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr)}.hero-grid h1{font-size:clamp(2.6rem,5.7vw,5.2rem)}}
+.parcel .p-img{display:block}
+
+/* phones: the fixed Book bar and the cookie notice never sit over the demos */
+@media (max-width:760px){
+  .mbar{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+  body.demo-view .mbar{transform:translateY(120%)}
+  body.demo-view .cookie{bottom:16px}
+  body{padding-bottom:84px}
+}

@@ -4,6 +4,10 @@ All offer data lives in SERVICES below (single source of truth for cards, pricin
 import os, html, sys, re, json, posixpath
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import visuals, i18n, legal
+try:
+    import illus
+except ImportError:
+    illus = None
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
 WA = "https://wa.me/0000000000"   # PLACEHOLDER: replace with founders' WhatsApp number
@@ -104,7 +108,7 @@ def chips(s):
 
 def header(page):
     menu = "".join(
-        f'<div><h4>{g}</h4>' + "".join(f'<a href="{{R}}services/{s["slug"]}.html"><span>{s["name"]}</span><small>{s["price"]}{" "+s["unit"] if s["unit"] else ""}</small></a>' for s in SERVICES if s["group"] == g) + '</div>'
+        f'<div><h4>{g}</h4>' + "".join(f'<a href="{{R}}services/{s["slug"]}.html"><span>{s["name"]}</span><small>{s["time"]}</small></a>' for s in SERVICES if s["group"] == g) + '</div>'
         for g in GROUPS)
     def cur(p): return ' aria-current="page"' if page == p else ""
     return f'''<a class="skip" href="#main">Skip to content</a>
@@ -259,8 +263,34 @@ def service_manifest():
         out += "</div>"
     return out + '</div>'
 
+SVC_ICON = {"website-modernization": "website", "ecommerce": "store", "clients-acquisition": "leads", "rapid-mvp": "mvp", "ai-content-studio": "content", "ai-employees": "agents"}
+
+SVC_SCENE = {"website-modernization": "svc_website", "ecommerce": "svc_store", "clients-acquisition": "svc_leads", "rapid-mvp": "svc_mvp", "ai-content-studio": "svc_content", "ai-employees": "svc_agents"}
+
+def svc_icon(slug):
+    if illus and hasattr(illus, "ICONS") and SVC_ICON.get(slug) in illus.ICONS:
+        return illus.ICONS[SVC_ICON[slug]]
+    return ICON["arrow"]
+
+def ill(name, cls=""):
+    """Inline SVG illustration (decorative); empty if the module or key is missing."""
+    if illus and hasattr(illus, "ILLUS") and name in illus.ILLUS:
+        return f'<div class="ill {cls}" aria-hidden="true">{illus.ILLUS[name]}</div>'
+    return ""
+
+def service_cards():
+    out = '<div class="svc-grid">'
+    for n, s in enumerate(SERVICES, 1):
+        out += (f'<a class="svc rv" href="{{R}}services/{s["slug"]}.html" data-no="0{n}" data-track="service_card" data-detail="{s["slug"]}">'
+                f'<span class="svc-ico" aria-hidden="true">{svc_icon(s["slug"])}</span>'
+                f'<span class="svc-cat">{s["group"]}</span><h3 class="svc-name">{html.escape(s["name"])}</h3>'
+                f'<p class="svc-desc">{s["desc"]}</p>'
+                f'<span class="svc-pill num">{ICON["clock"]}{s["time"]}</span></a>')
+    return out + '</div>'
+
 def final_cta(src):
     return f'''<section class="band on-band section" id="book"><div class="wrap">
+{ill("cta", "cta-ill")}
 <div class="shead"><h2>Pick a time. We will show you the price.</h2><p>15 minutes, no pitch deck. You leave knowing what it costs and how fast it ships.</p></div>
 <div class="book">
  <div class="cal"><h3>Book a 15-minute call</h3><small id="tz">Times shown in your time zone.</small>
@@ -280,9 +310,9 @@ def work_cards():
 
 def process(src):
     return f'''<div class="steps">
-<div class="pstep rv"><h3>15-minute call</h3><p>Tell us what you need. We tell you honestly if we can do it.</p></div>
-<div class="pstep rv"><h3>Fixed quote in 48 hours</h3><p>One price, one timeline, in writing. No surprises later.</p></div>
-<div class="pstep rv"><h3>Build with weekly demos</h3><p>You see working progress every week, not at the end.</p></div></div>'''
+<div class="pstep rv">{ill("steps_call", "step-ill")}<h3>15-minute call</h3><p>Tell us what you need. We tell you honestly if we can do it.</p></div>
+<div class="pstep rv">{ill("steps_quote", "step-ill")}<h3>Fixed quote in 48 hours</h3><p>One price, one timeline, in writing. No surprises later.</p></div>
+<div class="pstep rv">{ill("steps_demo", "step-ill")}<h3>Build with weekly demos</h3><p>You see working progress every week, not at the end.</p></div></div>'''
 
 # ---------------- Pages ----------------
 def home():
@@ -295,14 +325,14 @@ def home():
  <div class="ctas"><a class="btn btn-primary" href="{{R}}book.html" data-track="book_call" data-detail="hero">Book a 15-minute call</a><a class="btn btn-ghost" href="{{R}}pricing.html" data-track="see_prices" data-detail="hero">See prices</a></div>
  <div class="strip"><!-- VERIFY: "Agency since 2012" comes from the old site footer 2012-2020 --><span>AI-native technology agency</span><span>Agency since 2012</span><span>Founders of Komrz</span><span>Prices published</span></div></div>
  <div class="parcel rv" data-hero3d>
-  <img class="p-light" src="{{A}}assets/hero/poster-light.webp" width="1200" height="1200" alt="A laptop showing the Brandsload website" fetchpriority="high">
-  <img class="p-dark" src="{{A}}assets/hero/poster-dark.webp" width="1200" height="1200" alt="" loading="lazy"></div>
-</div></section>
+  <img class="p-img" src="{{A}}assets/hero/poster.webp" width="900" height="900" alt="A laptop showing the Brandsload website" fetchpriority="high"></div>
+</div>
+ <div class="wrap ill-strip">{ill("hero_deco")}</div></section>
 
-<section class="section" id="services" style="padding-top:24px"><div class="wrap">
- <div class="shead rv"><h2>Six services. One price each.</h2><p>Prices and timelines are on the page, not behind a quote.</p></div>
- {service_manifest()}
- <p class="mfoot" style="margin-top:0;border:2px solid var(--ink);border-top:0;border-radius:0 0 10px 10px"><a class="btn btn-ghost" href="{{R}}pricing.html" data-track="all_pricing" data-detail="home-services">Compare all prices {ICON["arrow"]}</a><span class="barcode" aria-hidden="true"></span></p>
+<section class="section" id="services"><div class="wrap">
+ <div class="shead rv"><h2>Six services. One price each.</h2><p>Open a service to see its price and delivery time.</p></div>
+ {service_cards()}
+ <p style="margin-top:32px"><a class="btn btn-ghost svc-all" href="{{R}}pricing.html" data-track="all_pricing" data-detail="home-services">Compare all prices {ICON["arrow"]}</a></p>
 </div></section>
 
 <section class="band on-band section" id="venture"><div class="wrap vs-grid">
@@ -310,11 +340,11 @@ def home():
  <p class="lead">You bring the idea. We bring the technology, product experience and execution.</p>
  <ul class="incl" style="margin:28px 0">{"".join(f"<li>{i}</li>" for i in VENTURE["incl"])}</ul>
  <a class="btn btn-primary" href="{{R}}venture-studio.html" data-track="start_idea" data-detail="home-venture">Start your idea</a></div>
- <div><div class="bigprice num"><small>Starting from</small>{VENTURE["price"]}</div><div class="chips" style="margin-top:16px"><span class="chip num">{ICON["clock"]}Delivered in {VENTURE["time"]}</span></div></div>
+ <div class="vs-art">{ill("venture", "ill-venture")}<div class="chips" style="margin-top:16px"><span class="chip num">{ICON["clock"]}Delivered in {VENTURE["time"]}</span></div></div>
 </div></section>
 
 <section class="section" id="demos"><div class="wrap">
- <div class="shead rv"><h2>Try it before you book.</h2><p>Three small demos of what we build. Each loads only when you press the button.</p></div>
+ <div class="shead rv"><h2>Try it before you book.</h2><p>Three small demos of what we build. Each one starts by itself as you reach it.</p></div>
  {demos}
 </div></section>
 
@@ -354,6 +384,7 @@ def service_page(s):
         eg = s["short"]
     body = f'''
 <section class="hero"><div class="blob" aria-hidden="true"></div><div class="wrap">
+ {ill(SVC_SCENE.get(s["slug"], ""), "hero-ill hero-ill-svc")}
  <div class="waybill" aria-hidden="true"><small>Price</small><b class="num">{s["price"]}</b><small>{unit.strip() if unit.strip() else "Delivery"}</small><b class="num">{s["time"]}</b><span class="barcode"></span></div>
  <p class="crumb"><a href="{{R}}index.html">Home</a> / <a href="{{R}}pricing.html">Services</a> / {name}</p>
  <span class="eyebrow">{s["group"]}</span><h1 style="font-size:clamp(2.3rem,6vw,4.2rem);max-width:16ch">{name}</h1>
@@ -433,7 +464,7 @@ def pricing():
     page("pricing.html", "Pricing: six fixed-price services from $500 | Brandsload", "See the price and delivery time of every Brandsload service. Filter by goal: website, store, AI, content or product.", body, current="pricing", crumbs=[("Pricing", "pricing.html")])
 
 def work():
-    body = f'''<section class="hero"><div class="blob" aria-hidden="true"></div><div class="wrap"><span class="eyebrow">Work</span><h1 style="font-size:clamp(2.3rem,6vw,4.2rem)">Built by people who build.</h1><p class="lead">Nine companies and platforms from our founders. Each card opens the live site in a new tab.</p></div></section>
+    body = f'''<section class="hero"><div class="blob" aria-hidden="true"></div><div class="wrap"><span class="eyebrow">Work</span><h1 style="font-size:clamp(2.3rem,6vw,4.2rem)">Built by people who build.</h1><p class="lead">Nine companies and platforms from our founders. Each card opens the live site in a new tab.</p>{ill("work", "hero-ill")}</div></section>
 <section class="section" style="padding-top:8px"><div class="wrap"><div class="work-grid">{work_cards()}</div>
 <p class="callout" style="margin-top:28px">Previews are screenshots of each live homepage. No client results or testimonials are shown until real ones are supplied.</p></div></section>
 {final_cta("work")}'''
@@ -441,7 +472,7 @@ def work():
 
 def about():
     body = f'''<section class="hero"><div class="blob" aria-hidden="true"></div><div class="wrap"><span class="eyebrow">About</span><h1 style="font-size:clamp(2.3rem,6vw,4.2rem);max-width:18ch">An AI-native agency that ships in days, not months.</h1>
-<p class="lead">Brandsload is an AI-native technology agency. Our founders also run Komrz, the commerce platform built for modern brands.</p></div></section>
+<p class="lead">Brandsload is an AI-native technology agency. Our founders also run Komrz, the commerce platform built for modern brands.</p>{ill("about", "hero-ill")}</div></section>
 <section class="section" style="padding-top:8px"><div class="wrap"><div class="two" style="margin-bottom:48px"><div><span class="eyebrow">Why Brandsload</span><h2>Four things you can check.</h2></div>
 <ul class="deliv"><li>Prices and timelines are published, not hidden behind a quote.</li><li>Projects ship in 5 to 30 days.</li><li>The founders also run Komrz.</li><li>Operating since 2012 <span class="ph">[to be verified]</span></li></ul></div>
 
@@ -473,7 +504,7 @@ def legal_pages():
 def notfound():
     body = f'''<section class="hero"><div class="wrap"><span class="eyebrow">404</span><h1 style="font-size:clamp(2.3rem,6vw,4.2rem)">Page not found.</h1>
 <p class="lead">That page does not exist. Go to the homepage, or book a call and we will point you the right way.</p>
-<div class="ctas" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px"><a class="btn btn-primary" href="{{R}}index.html">Home</a><a class="btn btn-ghost" href="{{R}}book.html">Book a call</a></div></div></section>'''
+<div class="ctas" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px"><a class="btn btn-primary" href="{{R}}index.html">Home</a><a class="btn btn-ghost" href="{{R}}book.html">Book a call</a></div>{ill("lost", "hero-ill")}</div></section>'''
     page("404.html", "Page not found | Brandsload", "This page does not exist.", body, noindex=True)
 
 def seo_files():

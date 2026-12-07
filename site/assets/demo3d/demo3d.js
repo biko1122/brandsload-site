@@ -8,7 +8,7 @@ export async function mount(kind, host, opts) {
   if (!host || !SCENES[kind]) return none;
   let ctx = null;
   try {
-    const mod = await import(SCENES[kind]);
+    const mod = await import(SCENES[kind] + new URL(import.meta.url).search);
     if (!host.isConnected) return none;
     ctx = await mod.build(host, opts);
     if (!ctx) return none;

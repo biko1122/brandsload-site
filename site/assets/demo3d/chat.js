@@ -1,12 +1,12 @@
 // "chat" scene: a 3D phone with a glass screen; chat bubbles are rounded 3D slabs.
-import { THREE, C, AR, clamp, createBase, rrShape, slab, loadFonts, needsArabicLoad, wrapLines, canvasTex, mat, easeOutBack, fontBody } from "./common.js";
+const { THREE, C, AR, clamp, createBase, rrShape, slab, loadFonts, needsArabicLoad, wrapLines, canvasTex, mat, easeOutBack, fontBody } = await import("./common.js" + new URL(import.meta.url).search);
 
 const S = 240; // texture pixels per world unit
 const SW = 2.2, SH = 3.8, SCR_W = 2.0, TOP = SH / 2;
-const AREA_BOTTOM = -0.3, AREA_TOP = 1.3, GAP = 0.07, MAX_VISIBLE = 4;
+let AREA_BOTTOM = 0.08; const AREA_TOP = 1.3, GAP = 0.07, MAX_VISIBLE = 4;
 
 function fit(aspect, cam) {
-  let hv = 2.25; if (aspect * hv < 2.9) hv = 2.9 / aspect;
+  let hv = 2.0; if (aspect * hv < 2.6) hv = 2.6 / aspect;
   const cy = 1.98 - hv / 2, d = hv / 2 / Math.tan((cam.fov * Math.PI) / 360);
   cam.position.set(0, cy, d); cam.lookAt(0, cy, 0);
 }
@@ -39,6 +39,8 @@ export async function build(host, opts) {
       const b = new THREE.Mesh(slab(rrShape(w, h, h / 2), 0.03, 0.005), barM); b.position.set(-0.5 + w / 2, hy + dy - 0.03, 0.2); phone.add(b);
     });
     const notch = new THREE.Mesh(slab(rrShape(0.34, 0.07, 0.035), 0.03, 0.004), mat(C.navy)); notch.position.set(0, TOP - 0.1 - 0.05, 0.2); phone.add(notch);
+    // header ripple dots (livelier while the assistant is typing)
+    const rip = [0, 1, 2].map((i) => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), mat(0xffffff, { roughness: 0.4 })); d.position.set(0.66 + i * 0.1, hy - 0.04, 0.2); phone.add(d); return d; });
     // glass sheen
     const gl = canvasTex(128, 256); const gr = gl.g.createLinearGradient(0, 0, 128, 256);
     gr.addColorStop(0, "rgba(255,255,255,0.0)"); gr.addColorStop(0.3, "rgba(255,255,255,0.22)"); gr.addColorStop(0.42, "rgba(255,255,255,0.0)");
@@ -94,7 +96,7 @@ export async function build(host, opts) {
       g.position.set(e.x, fromY ?? AREA_BOTTOM, 0.03);
       g.scale.setScalar(0.01); e.y = g.position.y; e.ty = e.y;
       stack.add(g); entries.push(e);
-      ctx.anim(0.4, (p) => { g.scale.setScalar(Math.max(0.01, easeOutBack(p))); });
+      ctx.anim(0.45, (p) => { g.scale.setScalar(Math.max(0.01, easeOutBack(p))); g.rotation.z = (side === "user" ? -1 : 1) * (1 - p) * 0.07; });
       relayout(); return e;
     }
     function removeEntry(e, animate) {
@@ -120,6 +122,8 @@ export async function build(host, opts) {
         e.y = ctx.damp(e.y, e.ty, 9, dt); e.g.position.y = e.y;
         if (e.dots && !ctx.reduced) e.dots.forEach((d, i) => { d.position.y = Math.max(0, Math.sin(t * 7 - i * 0.9)) * 0.06 - 0.02; });
       }
+      const busy = !!typing();
+      rip.forEach((d, i) => { const w = ctx.reduced ? 0 : Math.sin(t * (busy ? 8 : 2.2) - i * 0.9); d.scale.setScalar(busy ? 1.15 + 0.5 * w : 0.85 + 0.12 * w); d.position.y = hy - 0.04 + (busy ? w * 0.025 : 0); });
       accent.lerp(accentTarget, ctx.reduced ? 1 : 1 - Math.exp(-6 * dt));
       rimMat.color.copy(accent); rimMat.emissive.copy(accent); hdrMat.color.copy(accent); hdrMat.emissive.copy(accent);
       if (!ctx.reduced) { phone.position.y = Math.sin(t * 1.1) * 0.05; phone.rotation.z = Math.sin(t * 0.8) * 0.018; phone.rotation.y = -0.2 + Math.sin(t * 0.6) * 0.05; }

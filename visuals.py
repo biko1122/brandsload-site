@@ -36,7 +36,7 @@ def demos():
         return f'''<div class="demo" id="d{i}" role="tabpanel" aria-labelledby="t{i}"{" hidden" if hidden else ""}>
  <div class="demo-copy"><h3>{title}</h3><p>{text}</p>
   <div class="demo-cta"><a class="btn btn-ghost btn-sm" href="{{R}}book.html" data-track="book_call" data-detail="demo-{kind}">Book a call</a></div>{fallback}</div>
- <div class="demo-stage" data-kind="{kind}"><div class="demo-idle"><div class="poster poster-{kind}" aria-hidden="true"></div><p>Loads only when you ask for it.</p><button class="btn btn-primary btn-sm" type="button" data-demo="{kind}">Try the demo</button></div></div></div>'''
+ <div class="demo-stage" data-kind="{kind}"><div class="demo-idle"><div class="poster poster-{kind}" aria-hidden="true"></div><p>Starting the demo...</p><button class="btn btn-primary btn-sm" type="button" data-demo="{kind}">Try the demo</button></div></div></div>'''
     return f'''<div class="tabs" role="tablist" aria-label="Live demos">
 <button class="tab" role="tab" id="t1" aria-selected="true" aria-controls="d1" type="button">AI assistant</button>
 <button class="tab" role="tab" id="t2" aria-selected="false" aria-controls="d2" type="button">Shoppable store</button>
