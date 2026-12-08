@@ -131,10 +131,33 @@ function start() {
     }
     place(); laptop.update(dt);
   }
+  // Quality guard: measure real frame times on the visitor's device and step down if it struggles.
+  // Level 0 = full, 1 = pixel ratio 1 and no shadows, 2 = stop the loop (still interactive on demand).
+  let qLevel = 0, qFrames = 0, qAcc = 0, qSince = 0, fpsEl = null, fpsAcc = 0, fpsN = 0, fpsT = 0;
+  if (/[?&]fps\b/.test(location.search)) {
+    fpsEl = document.createElement("div");
+    fpsEl.style.cssText = "position:fixed;left:8px;top:8px;z-index:999;font:700 12px/1.3 monospace;background:#0B1F3A;color:#8CC8FF;padding:6px 8px;border-radius:6px;pointer-events:none";
+    document.body.appendChild(fpsEl);
+  }
+  function degrade() {
+    qLevel++; qFrames = 0; qAcc = 0; qSince = 0;
+    if (qLevel === 1) {
+      renderer.shadowMap.enabled = false;
+      scene.traverse((o) => { if (o.castShadow) o.castShadow = false; if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.needsUpdate = true; }); } });
+      renderer.setPixelRatio(1); renderer.setSize(Wd, Ht, false);
+    } else if (qLevel === 2) { pause(); frame(); }
+  }
   function tick(now) {
     raf = 0; if (!running) return;
-    const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
-    step(dt); render(); raf = requestAnimationFrame(tick);
+    const raw = now - last, dt = Math.min(0.05, raw / 1000 || 0.016); last = now;
+    step(dt); render();
+    qSince += raw;
+    if (qSince > 1500 && qLevel < 2) { // after a warm-up, average the next 90 frames
+      qFrames++; qAcc += raw;
+      if (qFrames >= 90) { if (qAcc / qFrames > 34) degrade(); else { qFrames = 0; qAcc = 0; qSince = -1e9; } }
+    }
+    if (fpsEl) { fpsAcc += raw; fpsN++; if (now - fpsT > 500) { fpsEl.textContent = Math.round(1000 / (fpsAcc / fpsN)) + " fps | quality " + qLevel + (low ? " (low path)" : ""); fpsAcc = 0; fpsN = 0; fpsT = now; } }
+    if (running) raf = requestAnimationFrame(tick);
   }
   function play() { if (running || reduce) return; running = true; last = performance.now(); raf = requestAnimationFrame(tick); }
   function pause() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }

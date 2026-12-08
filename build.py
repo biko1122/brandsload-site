@@ -60,9 +60,9 @@ WORK = [("Komrz", "komrz.com", "The commerce platform built for modern brands"),
 FAQ_GENERIC = [
  ("How much does it cost?", "{price}{unit}. The price is published, and you get a fixed quote within 48 hours of the call."),
  ("How long does it take?", "{time}. You see a working demo every week."),
- ("Who owns the work when it is done?", "[Founders to confirm ownership terms]"),
- ("What happens after launch?", "[Founders to confirm maintenance terms]"),
- ("Can my agency white-label this?", "[Founders to confirm white-label terms]"),
+ ("Who owns the work when it is done?", "You own the project we deliver to you."),
+ ("What happens after launch?", "We make sure the project keeps working after launch. Any change you ask for after launch is quoted at an extra cost."),
+ ("Can my agency white-label this?", "Yes. Agencies can white-label our work."),
 ]
 
 # ---------------- Layout pieces ----------------
@@ -219,7 +219,7 @@ def page(file, title, desc, body, current="", ld=None, crumbs=None, noindex=Fals
 </main>
 {footer()}
 <script src="{{A}}assets/app.js?v={VER}" defer></script>
-{('<script src="{A}assets/demos.js?v=' + VER + '" defer></script><script src="{A}assets/hero/boot.js?v=' + VER + '" defer></script>') if file == "index.html" else ""}
+{('<script src="{A}assets/life.js?v=' + VER + '" defer></script><script src="{A}assets/demos.js?v=' + VER + '" defer></script><script src="{A}assets/hero/boot.js?v=' + VER + '" defer></script>') if file == "index.html" else ""}
 </body></html>'''
         miss = set()
         doc = i18n.translate_html(doc, lang, miss)
@@ -318,16 +318,18 @@ def process(src):
 def home():
     demos = visuals.demos()
     body = f'''
-<section class="hero"><div class="blob" aria-hidden="true"></div><div class="wrap hero-grid">
+<section class="hero"><div class="blob" aria-hidden="true"></div><div class="wrap hero-grid"><span class="fl fl-1" aria-hidden="true"></span><span class="fl fl-2" aria-hidden="true"></span><span class="fl fl-3" aria-hidden="true"></span><span class="fl fl-4" aria-hidden="true"></span>
  <div>
  <h1>Build smarter. <span class="hl">Grow faster.</span></h1>
  <p class="lead">AI-powered digital solutions for ambitious businesses. Six fixed-price services, shipped in 5 to 30 days.</p>
  <div class="ctas"><a class="btn btn-primary" href="{{R}}book.html" data-track="book_call" data-detail="hero">Book a 15-minute call</a><a class="btn btn-ghost" href="{{R}}pricing.html" data-track="see_prices" data-detail="hero">See prices</a></div>
- <div class="strip"><!-- VERIFY: "Agency since 2012" comes from the old site footer 2012-2020 --><span>AI-native technology agency</span><span>Agency since 2012</span><span>Founders of Komrz</span><span>Prices published</span></div></div>
+ <div class="strip"><span>AI-native technology agency</span><span>Agency since 2012</span><span>Founders of Komrz</span><span>Prices published</span></div></div>
  <div class="parcel rv" data-hero3d>
   <img class="p-img" src="{{A}}assets/hero/poster.webp" width="900" height="900" alt="A laptop showing the Brandsload website" fetchpriority="high"></div>
 </div>
  <div class="wrap ill-strip">{ill("hero_deco")}</div></section>
+
+<div class="ticker" aria-hidden="true"><div class="ticker-track"><span>AI-native technology agency</span><span>Prices published</span><span>Fixed quote in 48 hours</span><span>Build with weekly demos</span><span>Founders of Komrz</span><span>15-minute call</span><span>AI-native technology agency</span><span>Prices published</span><span>Fixed quote in 48 hours</span><span>Build with weekly demos</span><span>Founders of Komrz</span><span>15-minute call</span><span>AI-native technology agency</span><span>Prices published</span><span>Fixed quote in 48 hours</span><span>Build with weekly demos</span><span>Founders of Komrz</span><span>15-minute call</span><span>AI-native technology agency</span><span>Prices published</span><span>Fixed quote in 48 hours</span><span>Build with weekly demos</span><span>Founders of Komrz</span><span>15-minute call</span></div></div>
 
 <section class="section" id="services"><div class="wrap">
  <div class="shead rv"><h2>Six services. One price each.</h2><p>Open a service to see its price and delivery time.</p></div>
@@ -336,11 +338,11 @@ def home():
 </div></section>
 
 <section class="band on-band section" id="venture"><div class="wrap vs-grid">
- <div><span class="eyebrow">Venture Studio, for entrepreneurs</span><h2>From Idea to Startup in 30 Days.</h2>
+ <div><h2>From Idea to Startup in 30 Days.</h2>
  <p class="lead">You bring the idea. We bring the technology, product experience and execution.</p>
  <ul class="incl" style="margin:28px 0">{"".join(f"<li>{i}</li>" for i in VENTURE["incl"])}</ul>
  <a class="btn btn-primary" href="{{R}}venture-studio.html" data-track="start_idea" data-detail="home-venture">Start your idea</a></div>
- <div class="vs-art">{ill("venture", "ill-venture")}<div class="chips" style="margin-top:16px"><span class="chip num">{ICON["clock"]}Delivered in {VENTURE["time"]}</span></div></div>
+ <div class="vs-art">{ill("venture", "ill-venture")}<div class="chips" style="margin-top:16px"><span class="chip num">{ICON["clock"]}Delivered in {VENTURE["time"]}</span><span class="stamp">Venture Studio, for entrepreneurs</span></div></div>
 </div></section>
 
 <section class="section" id="demos"><div class="wrap">
@@ -435,11 +437,11 @@ def venture():
  <div><div class="bigprice num"><small>Starting from</small>{VENTURE["price"]}</div><div class="chips" style="margin-top:16px"><span class="chip num">{ICON["clock"]}Delivered in {VENTURE["time"]}</span></div></div>
 </div></section>
 <section class="section"><div class="wrap two"><div><span class="eyebrow">What you get</span><h2>Seven things, one package.</h2></div>
- <ul class="deliv">{"".join(f"<li><span>{i}" + (' <span class="ph">[which perks and credits, and from which partners: founders to confirm]</span>' if i == "Perks and credits" else "") + "</span></li>" for i in VENTURE["incl"])}</ul></div></section>
+ <ul class="deliv">{"".join(f"<li><span>{i}" + "</span></li>" for i in VENTURE["incl"])}</ul></div></section>
 <section class="section" style="background:var(--bg-2)"><div class="wrap"><div class="shead"><h2>How it works.</h2><p>Same three steps. Your timeline: <b class="num">30 days</b>.</p></div>{process("venture")}
  <div class="crosslink" style="margin-top:32px"><span>Only need the build? Rapid MVP Development: <b class="num">$5,000 to $15,000</b>, 14 to 30 days.</span><a class="btn btn-ghost btn-sm" href="{{R}}services/rapid-mvp.html" data-track="cross_link" data-detail="venture-to-mvp">See Rapid MVP</a></div>
  <p class="callout" style="margin-top:16px">{CHOOSE}</p></div></section>
-<section class="section"><div class="wrap two"><div><span class="eyebrow">Questions</span><h2>Straight answers.</h2></div><div>{faq([("How much does it cost?", "Starting from $7,500."), ("How long does it take?", "30 days from kickoff."), ("Who owns the product?", "[Founders to confirm ownership terms]"), ("What happens after launch?", "[Founders to confirm maintenance terms]")])}</div></div></section>
+<section class="section"><div class="wrap two"><div><span class="eyebrow">Questions</span><h2>Straight answers.</h2></div><div>{faq([("How much does it cost?", "Starting from $7,500."), ("How long does it take?", "30 days from kickoff."), ("Who owns the product?", "You own the project we deliver to you."), ("What happens after launch?", "We make sure the project keeps working after launch. Any change you ask for after launch is quoted at an extra cost.")])}</div></div></section>
 {final_cta("venture-studio")}'''
     page("venture-studio.html", "Venture Studio: From Idea to Startup in 30 Days, from $7,500 | Brandsload", "Product strategy, UI/UX, a functional MVP, AI integration, cloud deployment and a launch-ready website. From $7,500, in 30 days.", body, current="venture",
          ld=[{"@context": "https://schema.org", "@type": "Service", "name": "Venture Studio", "description": "Product strategy, UI/UX, a functional MVP, AI integration, cloud deployment and a launch-ready website. From $7,500, in 30 days.", "provider": {"@type": "Organization", "name": "Brandsload", "url": BASE}, "offers": {"@type": "Offer", "priceCurrency": "USD", "priceSpecification": {"@type": "PriceSpecification", "minPrice": 7500, "priceCurrency": "USD"}}}],
@@ -474,7 +476,7 @@ def about():
     body = f'''<section class="hero"><div class="blob" aria-hidden="true"></div><div class="wrap"><span class="eyebrow">About</span><h1 style="font-size:clamp(2.3rem,6vw,4.2rem);max-width:18ch">An AI-native agency that ships in days, not months.</h1>
 <p class="lead">Brandsload is an AI-native technology agency. Our founders also run Komrz, the commerce platform built for modern brands.</p>{ill("about", "hero-ill")}</div></section>
 <section class="section" style="padding-top:8px"><div class="wrap"><div class="two" style="margin-bottom:48px"><div><span class="eyebrow">Why Brandsload</span><h2>Four things you can check.</h2></div>
-<ul class="deliv"><li>Prices and timelines are published, not hidden behind a quote.</li><li>Projects ship in 5 to 30 days.</li><li>The founders also run Komrz.</li><li>Operating since 2012 <span class="ph">[to be verified]</span></li></ul></div>
+<ul class="deliv"><li>Prices and timelines are published, not hidden behind a quote.</li><li>Projects ship in 5 to 30 days.</li><li>The founders also run Komrz.</li><li>Operating since 2012</li></ul></div>
 
 <p style="margin-top:24px"><a class="btn btn-ghost" href="{{R}}work.html" data-track="view_work" data-detail="about">See what we have built {ICON["arrow"]}</a></p>
 </div></section>

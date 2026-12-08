@@ -248,4 +248,4 @@ Fields: 48px, 12px corner, 1.5px hairline border, focus shows royal border plus 
 - **Don't** rewrite copy, prices or times, or invent proof; demos stay labelled as samples.
 
 ## Defects not canonized
-Left in the build, not rules: the visible rotated `.eyebrow` tag in the hero and on the Venture Studio band (a kicker; other section eyebrows are screen-reader only); legacy hero `.device` / `.hv` mock with 22px radius and chat-bubble gradients; `.vid`/`.poster` Sky gradients in demos; pre-dispatch 16-24px radii on founders, booking and cards; `.cal .ph` placeholder highlights.
+Left in the build, not rules: the legacy `.hv` / `.device` mock, gradient demo posters and video frames, the 16-24px legacy radii, and the `.ph` placeholder highlights. (The old visible `.eyebrow` kickers are fixed: page labels are screen-reader only and the Venture Studio tag is now a stamp beside the delivery chip.)

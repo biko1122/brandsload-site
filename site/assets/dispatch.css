@@ -301,3 +301,89 @@ a{text-underline-offset:.22em;text-decoration-thickness:2px}
   body.demo-view .cookie{bottom:16px}
   body{padding-bottom:84px}
 }
+
+/* ===== Life: the 3D headline, floating bits, ticker, tilt ===== */
+.hero-grid h1,.hero-grid h1 .hl{
+  --ex:.7px;--ey:.9px;
+  text-shadow:
+  calc(var(--ex)*1) calc(var(--ey)*1) 0 var(--ext),
+  calc(var(--ex)*2) calc(var(--ey)*2) 0 var(--ext),
+  calc(var(--ex)*3) calc(var(--ey)*3) 0 var(--ext),
+  calc(var(--ex)*4) calc(var(--ey)*4) 0 var(--ext),
+  calc(var(--ex)*5) calc(var(--ey)*5) 0 var(--ext),
+  calc(var(--ex)*6) calc(var(--ey)*6) 0 var(--ext),
+  calc(var(--ex)*7) calc(var(--ey)*7) 0 var(--ext),
+  calc(var(--ex)*8) calc(var(--ey)*8) 0 var(--ext),
+  calc(var(--ex)*9) calc(var(--ey)*9) 0 var(--ext),
+  calc(var(--ex)*10) calc(var(--ey)*10) 0 var(--ext),
+  calc(var(--ex)*11) calc(var(--ey)*11) 0 var(--ext),
+  calc(var(--ex)*12) calc(var(--ey)*12) 0 var(--ext),
+  calc(var(--ex)*13) calc(var(--ey)*13) 0 var(--ext),
+  calc(var(--ex)*14) calc(var(--ey)*14) 0 var(--ext),
+  calc(var(--ex)*18) calc(var(--ey)*26) 34px var(--soft);
+  -webkit-text-stroke:2.5px var(--ext);paint-order:stroke fill;
+  color:var(--face);
+}
+.hero-grid h1{--face:#FFFFFF;--ext:#0B1F3A;--soft:rgba(11,31,58,.30);--rx:0deg;--ry:0deg;
+  transform:perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));transform-origin:30% 55%;will-change:transform;
+  padding-bottom:.18em;letter-spacing:-.02em}
+.hero-grid h1 .hl{--face:#8CC8FF;--ext:#0B63D6}
+[data-theme="dark"] .hero-grid h1{--face:#FFFFFF;--ext:#0B63D6;--soft:rgba(0,0,0,.55)}
+[data-theme="dark"] .hero-grid h1 .hl{--face:#8CC8FF;--ext:#0A4FA8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero-grid h1{--face:#FFFFFF;--ext:#0B63D6;--soft:rgba(0,0,0,.55)}:root:not([data-theme="light"]) .hero-grid h1 .hl{--face:#8CC8FF;--ext:#0A4FA8}}
+[dir="rtl"] .hero-grid h1,[dir="rtl"] .hero-grid h1 .hl{-webkit-text-stroke:0}
+@media (max-width:640px){.hero-grid h1,.hero-grid h1 .hl{-webkit-text-stroke:2px var(--ext);--ex:.55px;--ey:.7px}}
+@media (prefers-reduced-motion:no-preference){
+  .hero-grid h1{animation:h3d-in .9s cubic-bezier(.2,.9,.2,1) both}
+  @keyframes h3d-in{from{opacity:0;transform:perspective(1100px) rotateX(-38deg) translateY(30px)}to{opacity:1}}
+}
+
+/* floating dispatch bits behind the headline */
+.fl{position:absolute;pointer-events:none;z-index:0;opacity:.9}
+.fl-1{width:86px;height:20px;background:var(--tape);border-radius:2px;top:12%;inset-inline-start:46%;transform:rotate(-14deg)}
+.fl-2{width:34px;height:34px;border:5px solid var(--royal);border-radius:50%;top:62%;inset-inline-start:50%}
+.fl-3{width:54px;height:38px;border:3px solid var(--ink);border-radius:6px;background:var(--paper);top:8%;inset-inline-end:6%;transform:rotate(10deg)}
+.fl-3::before{content:"";position:absolute;inset:8px 8px auto 8px;height:12px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px)}
+.fl-4{width:16px;height:16px;background:var(--royal);transform:rotate(45deg);top:74%;inset-inline-start:44%}
+[data-theme="dark"] .fl-3{border-color:var(--perf)}
+@media (prefers-reduced-motion:no-preference){
+  .fl-1{animation:drift-a 9s ease-in-out infinite}.fl-2{animation:drift-b 7s ease-in-out infinite}
+  .fl-3{animation:drift-c 11s ease-in-out infinite}.fl-4{animation:drift-b 8s ease-in-out -3s infinite}
+  @keyframes drift-a{0%,100%{transform:translate(0,0) rotate(-14deg)}50%{transform:translate(14px,-18px) rotate(-6deg)}}
+  @keyframes drift-b{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(18deg)}}
+  @keyframes drift-c{0%,100%{transform:translate(0,0) rotate(10deg)}50%{transform:translate(-12px,14px) rotate(2deg)}}
+}
+@media (max-width:900px){.fl-3,.fl-4{display:none}}
+
+/* ticker */
+.ticker{overflow:hidden;background:var(--ink);color:var(--on-band);transform:rotate(-1.1deg);margin-block:-6px;position:relative;z-index:2;border-block:3px solid var(--sky-300)}
+[data-theme="dark"] .ticker{background:var(--royal);color:#fff}
+.ticker-track{display:flex;gap:0;width:max-content;padding-block:15px;font:800 clamp(.9rem,1.3vw,1.1rem)/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+[dir="rtl"] .ticker-track{letter-spacing:0;text-transform:none;font-family:var(--display);font-size:1.1rem}
+.ticker-track span{white-space:nowrap;padding-inline:26px;display:inline-flex;align-items:center;gap:26px}
+.ticker-track span::after{content:"";width:12px;height:12px;background:var(--sky-300);transform:rotate(45deg)}
+@media (prefers-reduced-motion:no-preference){.ticker-track{animation:tick 38s linear infinite}.ticker:hover .ticker-track{animation-play-state:paused}
+  @keyframes tick{to{transform:translateX(-50%)}}}
+[dir="rtl"] .ticker-track{animation-direction:reverse}
+
+/* tilt on cards (set by life.js) */
+.svc,.work{--tx:0deg;--ty:0deg;transform:perspective(900px) rotateX(var(--tx)) rotateY(var(--ty))}
+.svc:hover,.work:hover{transform:perspective(900px) rotateX(var(--tx)) rotateY(var(--ty)) translateY(-6px)}
+.svc:hover .svc-ico{animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.svc:hover .svc-ico{animation:none}}
+.hero-grid h1,.hero-grid h1 .hl{-webkit-text-stroke-width:2px;letter-spacing:.005em;word-spacing:.04em}
+.fl-4{top:20%;inset-inline-start:38%}
+@media (max-width:900px){.fl-2{display:none}.hero-grid h1{line-height:1.14}}
+
+/* phones: room below the demos so the cookie notice never hides a demo control */
+@media (max-width:760px){#demos{padding-bottom:220px}}
+
+/* demo loading tile in the packing-room language */
+.demo-idle .poster,.demo-idle .vid{display:none}
+.demo-idle p{font:700 .85rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--stamp);border:2px solid currentColor;border-radius:6px;padding:10px 14px;transform:rotate(-1.4deg);margin:0}
+[dir="rtl"] .demo-idle p{letter-spacing:0;text-transform:none;font-family:var(--display);font-weight:900;font-size:1rem}
+.demo-idle::after{content:"";display:block;width:min(220px,70%);height:14px;background:var(--tape);background-size:34px 34px;border:2px solid var(--ink);border-radius:3px}
+[data-theme="dark"] .demo-idle::after{border-color:var(--perf)}
+@media (prefers-reduced-motion:no-preference){.demo-idle::after{animation:tape-run 1s linear infinite}@keyframes tape-run{to{background-position:34px 0}}}
+.demo-stage[data-auto] .demo-idle .btn{display:none}
