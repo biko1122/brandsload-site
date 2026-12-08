@@ -6,11 +6,11 @@ UPDATED = "2026-12-04"
 
 PH = {
     "en": dict(entity="[legal entity name]", addr="[registered address]", mail="[privacy email address]", law="[governing law and courts: to be confirmed]",
-               host="[hosting provider]", book="[booking tool, for example Calendly]", analytics="[analytics tool]", form="[email or form provider]", keep="[retention period]"),
+               host="Amazon Web Services (AWS)", book="[booking tool, for example Calendly]", analytics="[analytics tool]", form="[email or form provider]", keep="12 months"),
     "fr": dict(entity="[raison sociale]", addr="[adresse du siège]", mail="[adresse e-mail confidentialité]", law="[droit applicable et tribunaux : à confirmer]",
-               host="[hébergeur]", book="[outil de réservation, par exemple Calendly]", analytics="[outil d'analyse]", form="[fournisseur d'e-mail ou de formulaire]", keep="[durée de conservation]"),
+               host="Amazon Web Services (AWS)", book="[outil de réservation, par exemple Calendly]", analytics="[outil d'analyse]", form="[fournisseur d'e-mail ou de formulaire]", keep="12 mois"),
     "ar": dict(entity="[اسم الكيان القانوني]", addr="[العنوان المسجّل]", mail="[البريد الإلكتروني للخصوصية]", law="[القانون الواجب التطبيق والمحاكم: يُؤكَّد لاحقاً]",
-               host="[مزوّد الاستضافة]", book="[أداة الحجز، مثل Calendly]", analytics="[أداة التحليلات]", form="[مزوّد البريد أو النماذج]", keep="[مدة الاحتفاظ]"),
+               host="Amazon Web Services (AWS)", book="[أداة الحجز، مثل Calendly]", analytics="[أداة التحليلات]", form="[مزوّد البريد أو النماذج]", keep="12 شهراً"),
 }
 
 def _doc(kind, lang):

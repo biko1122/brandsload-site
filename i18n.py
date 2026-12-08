@@ -276,8 +276,8 @@ T = {
 "Enter your name so we know who to reply to.": ("Saisissez votre nom pour que nous sachions à qui répondre.", "اكتب اسمك لنعرف لمن نرد."),
 "Enter an email like name@company.com so we can reply.": ("Saisissez une adresse comme nom@entreprise.com pour que nous puissions répondre.", "اكتب بريداً إلكترونياً مثل name@company.com لنتمكن من الرد."),
 "Write one line about what you need.": ("Écrivez une ligne sur votre besoin.", "اكتب سطراً واحداً عمّا تحتاجه."),
+"Thanks. We reply within 1 to 3 working days.": ("Merci. Nous répondons sous 1 à 3 jours ouvrés.", "شكراً. نرد خلال يوم إلى ثلاثة أيام عمل."),
 "Thanks. We reply within one working day.": ("Merci. Nous répondons sous un jour ouvré.", "شكراً. نرد خلال يوم عمل واحد."),
-"[response time: founders to confirm]": ("[délai de réponse : à confirmer par les fondateurs]", "[مدة الرد: يؤكدها المؤسسون]"),
 # ---- titles / metas ----
 "Brandsload: Build smarter. Grow faster. Fixed-price AI-powered services": ("Brandsload : Construisez plus intelligent. Grandissez plus vite. Services IA à prix fixe", "براندزلود: ابنِ بذكاء. انمُ أسرع. خدمات ذكاء اصطناعي بسعر ثابت"),
 "Six fixed-price services and a Venture Studio. Published prices, delivery in 5 to 30 days. Book a 15-minute call.": ("Six services à prix fixe et un Venture Studio. Prix publiés, livraison en 5 à 30 jours. Réservez un appel de 15 minutes.", "ست خدمات بسعر ثابت وفنتشر ستوديو. أسعار معلنة وتسليم خلال 5 إلى 30 يوماً. احجز مكالمة 15 دقيقة."),
