@@ -283,3 +283,5 @@ html.lenis{scroll-behavior:auto!important}
   .c3d{transition:opacity .25s}
 }
 [dir="rtl"] h4{font-family:var(--font)}
+.logo-img{height:34px;width:auto;display:block}
+.ftr .logo-img{display:block!important}

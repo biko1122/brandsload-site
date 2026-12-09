@@ -100,8 +100,8 @@ def page_url(file, lang):
     p = re.sub(r"(^|/)index\.html$", r"\1", p)
     return BASE + re.sub(r"\.html$", "", p)
 
-def logo():
-    return '<span class="wm">brandsload<i>.</i></span>'
+def logo(on="dark"):
+    return f'<img class="logo-img" src="{{A}}assets/lockup-on-{on}.svg" alt="Brandsload" width="154" height="34">'
 
 def chips(s):
     unit = f" {s['unit']}" if s.get("unit") else ""
@@ -115,7 +115,7 @@ def header(page):
     def cur(p): return ' aria-current="page"' if page == p else ""
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="hdr"><div class="wrap">
-<a class="logo" href="{{R}}index.html" aria-label="Brandsload home">{logo()}</a>
+<a class="logo" href="{{R}}index.html" aria-label="Brandsload home">{logo("dark")}</a>
 <nav class="nav" id="nav" aria-label="Main">
  <div class="dd"><button type="button" aria-expanded="false" aria-haspopup="true">Services <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true" style="margin-inline-start:6px"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-menu">{menu}</div></div>
  <a href="{{R}}venture-studio.html"{cur("venture")}>Venture Studio</a>
@@ -134,7 +134,7 @@ def footer():
     svc = "".join(f'<li><a href="{{R}}services/{s["slug"]}.html">{s["name"]}</a></li>' for s in SERVICES)
     return f'''<footer class="ftr"><div class="wrap">
 <div class="fgrid">
- <div><a class="logo" href="{{R}}index.html" aria-label="Brandsload home">{logo()}</a>
+ <div><a class="logo" href="{{R}}index.html" aria-label="Brandsload home">{logo("light")}</a>
   <p style="margin-top:16px;max-width:34ch">Build smarter. Grow faster. AI-powered digital solutions for ambitious businesses.</p>
   <p>WhatsApp: <a href="{WA}" data-track="whatsapp" data-detail="footer"><span class="ph">[WhatsApp number]</span></a><br>Email: <span class="ph">[email address]</span></p></div>
  <div><h2 class="fh">Services</h2><ul>{svc}</ul></div>
