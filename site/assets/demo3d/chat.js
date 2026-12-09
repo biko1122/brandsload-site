@@ -69,7 +69,7 @@ export async function build(host, opts) {
       const th = lines.length * lh, bw = Math.max(tw + 2 * padX, 74) / S, bh = (th + 2 * padY - 6) / S;
       const t = canvasTex(tw, th);
       t.g.font = fontBody(fpx, ar); t.g.direction = ar ? "rtl" : "ltr"; t.g.textAlign = ar ? "right" : "left"; t.g.textBaseline = "middle";
-      t.g.fillStyle = side === "user" ? "#ffffff" : "#0B1F3A";
+      t.g.fillStyle = side === "user" ? "#ffffff" : "#1D1A18";
       lines.forEach((l, i) => t.g.fillText(l, ar ? tw : 0, i * lh + lh / 2 + 1));
       t.tex.needsUpdate = true;
       return { t, bw, bh, tw, th };

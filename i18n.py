@@ -5,6 +5,25 @@ import re, html, json
 
 # English -> (French, Arabic)
 T = {
+# ---- editorial home (Figma design) ----
+"brandsload": ("brandsload", "brandsload"),
+"Choose what to build next.": ("Choisissez ce que vous voulez construire.", "اختر ما تريد بناءه."),
+"Six services with upfront pricing and clear delivery timelines.": ("Six services, avec des prix affichés et des délais de livraison clairs.", "ست خدمات بأسعار معلنة ومواعيد تسليم واضحة."),
+"Not sure which service fits your project?": ("Vous hésitez sur le service adapté à votre projet ?", "لست متأكداً أي خدمة تناسب مشروعك؟"),
+"From Idea to Startup": ("De l'idée à la startup", "من الفكرة إلى شركة ناشئة"),
+"in 30 Days.": ("en 30 jours.", "في 30 يوماً."),
+"Only need the build?": ("Seulement besoin du développement ?", "تحتاج إلى التنفيذ فقط؟"),
+"See it in action.": ("Voyez-le en action.", "شاهده وهو يعمل."),
+"Want to see how this would work for your business?": ("Envie de voir ce que cela donnerait pour votre entreprise ?", "تريد أن ترى كيف يعمل هذا في شركتك؟"),
+"Selected work.": ("Réalisations choisies.", "أعمال مختارة."),
+"Process": ("Méthode", "طريقة العمل"),
+"How we work.": ("Comment nous travaillons.", "كيف نعمل."),
+"Start with a short conversation. Know the cost before we build.": ("Commencez par un court échange. Vous connaissez le prix avant le début du travail.", "ابدأ بمحادثة قصيرة. اعرف التكلفة قبل أن نبدأ البناء."),
+"Start with a 15-minute conversation.": ("Commencez par un échange de 15 minutes.", "ابدأ بمحادثة مدتها 15 دقيقة."),
+"Meet the founders of Komrz.": ("Rencontrez les fondateurs de Komrz.", "تعرّف على مؤسسي Komrz."),
+"Talk directly with the team that will build your project.": ("Parlez directement à l'équipe qui réalisera votre projet.", "تحدث مباشرة مع الفريق الذي سيبني مشروعك."),
+"Let’s talk about": ("Parlons de", "لنتحدث عن"),
+"your project.": ("votre projet.", "مشروعك."),
 # ---- navigation, chrome ----
 "Skip to content": ("Aller au contenu", "انتقل إلى المحتوى"),
 "Brandsload home": ("Accueil Brandsload", "الصفحة الرئيسية لبراندزلود"),

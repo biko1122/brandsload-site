@@ -82,7 +82,7 @@ export async function build(host, opts) {
     function setTag(id) {
       const price = id && prices[id];
       if (!price) { tagWant = 0; return; }
-      tt.g.clearRect(0, 0, 256, 128); tt.g.font = fontHead(66, false); tt.g.textAlign = "center"; tt.g.textBaseline = "middle"; tt.g.fillStyle = "#0B63D6";
+      tt.g.clearRect(0, 0, 256, 128); tt.g.font = fontHead(66, false); tt.g.textAlign = "center"; tt.g.textBaseline = "middle"; tt.g.fillStyle = "#7B2D28";
       let px = 66; while (tt.g.measureText(price).width > 236 && px > 24) { px -= 4; tt.g.font = fontHead(px, false); }
       tt.g.fillText(String(price), 128, 68); tt.tex.needsUpdate = true; tagWant = 1;
     }

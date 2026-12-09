@@ -10,7 +10,7 @@
       hi: "Hi, I am the store assistant for this sample shop. Ask me anything, in English or Arabic.",
       assistant: "Store assistant", online: "Online", channel: "Channel", web: "Website", wa: "WhatsApp", send: "Send",
       qlabel: "Type a question", qph: "Type a question, or tap one above", typing: "Assistant is typing",
-      chips: ["Where is my order?", "Do you ship to Riyadh?", "Can I return this?", "ما هي مدة التوصيل؟"],
+      chips: ["Where is my order?", "Do you ship to Riyadh?", "Can I return this?"],
       fallback: "I can help with orders, shipping, returns and stock. Try one of the questions below.",
       ctaChat: "Want this on your store?", ctaVideo: "Want video that sells on your store?", ctaFlow: "Want this running for your business?",
       book: "Book a call",
@@ -26,7 +26,7 @@
       hi: "Bonjour, je suis l'assistant de cette boutique d'exemple. Posez-moi vos questions, en français, en anglais ou en arabe.",
       assistant: "Assistant boutique", online: "En ligne", channel: "Canal", web: "Site web", wa: "WhatsApp", send: "Envoyer",
       qlabel: "Saisissez une question", qph: "Saisissez une question, ou touchez-en une ci-dessus", typing: "L'assistant écrit",
-      chips: ["Où est ma commande ?", "Livrez-vous à Riyad ?", "Puis-je retourner un article ?", "ما هي مدة التوصيل؟"],
+      chips: ["Où est ma commande ?", "Livrez-vous à Riyad ?", "Puis-je retourner un article ?"],
       fallback: "Je peux vous aider sur les commandes, la livraison, les retours et le stock. Essayez l'une des questions ci-dessous.",
       ctaChat: "Vous voulez ça sur votre boutique ?", ctaVideo: "Vous voulez de la vidéo qui vend sur votre boutique ?", ctaFlow: "Vous voulez ça pour votre entreprise ?",
       book: "Réserver un appel",
@@ -75,8 +75,8 @@
   var BOOK = bk && /^(\.\.\/)*book$/.test(bk.getAttribute("href")) ? bk.getAttribute("href") : "book";
 
   var ART = {
-    mug: '<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="20" y="30" width="46" height="46" rx="9" fill="#0B63D6"/><path d="M66 40h8a10 10 0 010 22h-8" fill="none" stroke="#0B63D6" stroke-width="7"/><rect x="20" y="30" width="46" height="9" rx="4" fill="#8CC8FF"/></svg>',
-    bag: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 38c0-14 8-22 20-22s20 8 20 22" fill="none" stroke="#0B1F3A" stroke-width="6" stroke-linecap="round"/><path d="M22 38h56l5 44a4 4 0 01-4 4H21a4 4 0 01-4-4z" fill="#8CC8FF"/><rect x="36" y="52" width="28" height="8" rx="4" fill="#0B1F3A"/></svg>'
+    mug: '<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="20" y="30" width="46" height="46" rx="9" fill="#7B2D28"/><path d="M66 40h8a10 10 0 010 22h-8" fill="none" stroke="#7B2D28" stroke-width="7"/><rect x="20" y="30" width="46" height="9" rx="4" fill="#E2C09A"/></svg>',
+    bag: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 38c0-14 8-22 20-22s20 8 20 22" fill="none" stroke="#1D1A18" stroke-width="6" stroke-linecap="round"/><path d="M22 38h56l5 44a4 4 0 01-4 4H21a4 4 0 01-4-4z" fill="#E2C09A"/><rect x="36" y="52" width="28" height="8" rx="4" fill="#1D1A18"/></svg>'
   };
 
   function ctaBar(stage, text) {

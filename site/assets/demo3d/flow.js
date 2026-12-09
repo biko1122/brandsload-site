@@ -3,7 +3,7 @@
 const { THREE, C, AR, clamp, createBase, rrShape, loadFonts, needsArabicLoad, wrapLines, canvasTex, mat, blobShadow, easeInOut, fontHead } = await import("./common.js" + new URL(import.meta.url).search);
 
 const SP = 1.28, START_GAP = 0.95, TRAY_GAP = 1.2, PED = 0.64;
-const SCORE = { hot: 0x0b7a4b, warm: 0xe0a100, cold: 0x8ca3bf };
+const SCORE = { hot: 0x2f6b4a, warm: 0xe0a100, cold: 0xb5aa9e };
 const LBL_W = 400, LBL_H = 180;
 
 export async function build(host, opts) {
@@ -56,13 +56,13 @@ export async function build(host, opts) {
     [[0, 0.4, 0.9, 0.2, 0.06], [0, -0.4, 0.9, 0.2, 0.06], [0.45, 0, 0.06, 0.2, 0.86], [-0.45, 0, 0.06, 0.2, 0.86]].forEach(([x, z, w, h, d]) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), trayLite); m.position.set(x, 0.15, z); tray.add(m);
     });
-    const trayGlow = new THREE.PointLight(0x8cc8ff, 0, 3); trayGlow.position.set(0, 0.6, 0); tray.add(trayGlow);
+    const trayGlow = new THREE.PointLight(0xe2c09a, 0, 3); trayGlow.position.set(0, 0.6, 0); tray.add(trayGlow);
 
     // stations
     const stations = [];
     for (let i = 0; i < 4; i++) {
       const g = new THREE.Group(); root.add(g);
-      const m = mat(0x0f4fb0, { roughness: 0.5 }), cap = mat(C.paper, { roughness: 0.45, emissive: C.royal, emissiveIntensity: 0 });
+      const m = mat(0x5b3a2c, { roughness: 0.5 }), cap = mat(C.paper, { roughness: 0.45, emissive: C.royal, emissiveIntensity: 0 });
       const base = new THREE.Mesh(new THREE.BoxGeometry(PED, PED * 0.7, PED), m); base.position.y = PED * 0.35 + 0.06; g.add(base);
       const top = new THREE.Mesh(new THREE.BoxGeometry(PED + 0.08, 0.08, PED + 0.08), cap); top.position.y = PED * 0.7 + 0.1; g.add(top);
       const ringM = mat(C.royal, { emissive: C.royal, emissiveIntensity: 0 });
@@ -75,11 +75,11 @@ export async function build(host, opts) {
     function drawLabel(s) {
       const g = s.lt.g, W = LBL_W, H = LBL_H, active = s.state === "active", prev = s.state === "prev";
       g.clearRect(0, 0, W, H);
-      const bg = active ? "#0B63D6" : prev ? "#8CC8FF" : "#F7FBFF", fg = active ? "#FFFFFF" : "#0B1F3A";
+      const bg = active ? "#7B2D28" : prev ? "#E2C09A" : "#FCFAF6", fg = active ? "#FFFFFF" : "#1D1A18";
       g.fillStyle = bg; g.beginPath(); g.roundRect(6, 6, W - 12, H - 12, 34); g.fill();
-      g.lineWidth = 6; g.strokeStyle = active ? "#0B63D6" : "#8CC8FF"; g.stroke();
+      g.lineWidth = 6; g.strokeStyle = active ? "#7B2D28" : "#E2C09A"; g.stroke();
       const text = s.text;
-      if (!text) { g.fillStyle = "rgba(11,31,58,0.18)"; [[66, 0.7], [102, 0.45]].forEach(([y, w]) => { g.beginPath(); g.roundRect(W / 2 - (W * w) / 2, y, W * w, 18, 9); g.fill(); }); }
+      if (!text) { g.fillStyle = "rgba(29,26,24,0.18)"; [[66, 0.7], [102, 0.45]].forEach(([y, w]) => { g.beginPath(); g.roundRect(W / 2 - (W * w) / 2, y, W * w, 18, 9); g.fill(); }); }
       else {
         const ar = AR.test(text); g.direction = ar ? "rtl" : "ltr"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = fg;
         let px = 58, lines; const maxW = W - 36;

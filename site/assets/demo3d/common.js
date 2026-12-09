@@ -2,7 +2,7 @@
 import * as THREE from "../vendor/three.module.min.js";
 
 export { THREE };
-export const C = { sky: 0xeaf4ff, light: 0x8cc8ff, royal: 0x0b63d6, navy: 0x0b1f3a, paper: 0xf7fbff, green: 0x0b7a4b };
+export const C = { sky: 0xf0eae1, light: 0xe2c09a, royal: 0x7b2d28, navy: 0x1d1a18, paper: 0xfcfaf6, green: 0x2f6b4a };
 export const AR = /[؀-ۿ]/;
 
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -77,7 +77,7 @@ export function canvasTex(w, h) {
 export function blobShadow(w, h, alpha = 0.3) {
   const { g, tex } = canvasTex(128, 128);
   const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
-  gr.addColorStop(0, `rgba(11,31,58,${alpha})`); gr.addColorStop(1, "rgba(11,31,58,0)");
+  gr.addColorStop(0, `rgba(29,26,24,${alpha})`); gr.addColorStop(1, "rgba(29,26,24,0)");
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128); tex.needsUpdate = true;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
   m.rotation.x = -Math.PI / 2; m.renderOrder = -1;
@@ -103,9 +103,9 @@ export function createBase(host, cfg) {
   host.appendChild(cv);
 
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1.8, 0.1, 60);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x7f9ccb, 1.25));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x9c8672, 1.25));
   const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(-3, 5, 4); scene.add(key);
-  const fill = new THREE.DirectionalLight(0xbfe0ff, 1.5); fill.position.set(4, 1.5, 2.5); scene.add(fill);
+  const fill = new THREE.DirectionalLight(0xf0d9bd, 1.5); fill.position.set(4, 1.5, 2.5); scene.add(fill);
   const rim = new THREE.DirectionalLight(0xffffff, 1.1); rim.position.set(1, 3, -5); scene.add(rim);
   const pivot = new THREE.Group(); scene.add(pivot);
 

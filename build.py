@@ -75,6 +75,8 @@ ICON = dict(
  arrow='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="arr"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
  wa='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 01-12.6 7.4L3 20.5l1.7-5.200A8.500 8.500 0 1121 11.500z"/><path d="M9 9.500c0 3 2.500 5.500 5.500 5.500l1.200-1.500-2-1-.8.800c-.8-.4-1.600-1.200-2-2l.8-.8-1-2z"/></svg>')
 
+ARR = '<span class="arr" aria-hidden="true">↗</span>'
+HOME_PRICES = False  # the Figma design shows price ranges on the home cards; set False to hide them
 _CTX = {"file": "index.html", "lang": "en"}
 LANGS = ["en", "fr", "ar"]
 import hashlib, pathlib
@@ -99,7 +101,7 @@ def page_url(file, lang):
     return BASE + re.sub(r"\.html$", "", p)
 
 def logo():
-    return '<img class="l-light" src="{A}assets/lockup-on-light.svg" alt="Brandsload" width="154" height="34"><img class="l-dark" src="{A}assets/lockup-on-dark.svg" alt="" width="154" height="34">'
+    return '<span class="wm">brandsload<i>.</i></span>'
 
 def chips(s):
     unit = f" {s['unit']}" if s.get("unit") else ""
@@ -124,7 +126,6 @@ def header(page):
 </nav>
 <div class="tools">
  {langswitch()}
- <button class="iconbtn" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme">{ICON["sun"]}{ICON["moon"]}</button>
  <a class="btn btn-primary btn-sm btn-call" href="{{R}}book.html" data-track="book_call" data-detail="header">Book a call</a>
  <button class="iconbtn burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">{ICON["menu"]}</button>
 </div></div></header>'''
@@ -193,24 +194,23 @@ def page(file, title, desc, body, current="", ld=None, crumbs=None, noindex=Fals
               + "".join(f'<meta property="og:locale:alternate" content="{OG_LOCALE[L]}">' for L in LANGS if L != lang)
               + '<meta name="twitter:card" content="summary_large_image">')
         doc = f'''<!doctype html>
-<html lang="{lang}" dir="{"rtl" if lang == "ar" else "ltr"}">
+<html lang="{lang}" dir="{"rtl" if lang == "ar" else "ltr"}" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 <meta name="robots" content="{"noindex,follow" if noindex else "index,follow,max-image-preview:large"}">
-<meta name="theme-color" content="#EAF4FF">
+<meta name="theme-color" content="#1D1A18">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="{canon}">
 {alts}{og}
 <link rel="icon" href="{{A}}assets/app-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{A}}assets/app-icon-180.png">
-<link rel="preload" href="{{A}}assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{{A}}assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>{'<link rel="preload" href="{A}assets/fonts/noto-kufi-arabic-900.ttf" as="font" type="font/ttf" crossorigin>' if lang == "ar" else ""}<link rel="stylesheet" href="{{A}}assets/fonts.css?v={VER}">
+<link rel="preload" href="{{A}}assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>{'<link rel="preload" href="{A}assets/fonts/noto-sans-arabic.woff2" as="font" type="font/woff2" crossorigin>' if lang == "ar" else '<link rel="preload" href="{A}assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>'}<link rel="stylesheet" href="{{A}}assets/fonts.css?v={VER}">
 <link rel="stylesheet" href="{{A}}assets/style.css?v={VER}">
 <link rel="stylesheet" href="{{A}}assets/demos.css?v={VER}">
-<link rel="stylesheet" href="{{A}}assets/dispatch.css?v={VER}">
-<script>try{{var t=localStorage.getItem("bl-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
+<link rel="stylesheet" href="{{A}}assets/editorial.css?v={VER}">
 {jsonld(objs, lang)}</head>
 <body>
 {header(current)}
@@ -219,7 +219,8 @@ def page(file, title, desc, body, current="", ld=None, crumbs=None, noindex=Fals
 </main>
 {footer()}
 <script src="{{A}}assets/app.js?v={VER}" defer></script>
-{('<script src="{A}assets/life.js?v=' + VER + '" defer></script><script src="{A}assets/demos.js?v=' + VER + '" defer></script><script src="{A}assets/hero/boot.js?v=' + VER + '" defer></script>') if file == "index.html" else ""}
+<script src="{{A}}assets/vendor/lenis/lenis.min.js?v={VER}" defer></script><script src="{{A}}assets/motion.js?v={VER}" defer></script>
+{('<script src="{A}assets/demos.js?v=' + VER + '" defer></script><script type="module" src="{A}assets/companion.js?v=' + VER + '"></script>') if file == "index.html" else ""}
 </body></html>'''
         miss = set()
         doc = i18n.translate_html(doc, lang, miss)
@@ -227,7 +228,6 @@ def page(file, title, desc, body, current="", ld=None, crumbs=None, noindex=Fals
         if lang != "en": MISSING[lang] |= miss
         doc = doc.replace("{R}", R).replace("{A}", A)
         doc = clean_links(doc)
-        doc = re.sub(r'(<span class="eyebrow">[^<]*</span>)\s*(<h[12][^>]*>.*?</h[12]>)', r'\2\1', doc, flags=re.S)
         rel = ("" if lang == "en" else lang + "/") + file
         path = os.path.join(OUT, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -289,16 +289,13 @@ def service_cards():
     return out + '</div>'
 
 def final_cta(src):
-    return f'''<section class="band on-band section" id="book"><div class="wrap">
-{ill("cta", "cta-ill")}
-<div class="shead"><h2>Pick a time. We will show you the price.</h2><p>15 minutes, no pitch deck. You leave knowing what it costs and how fast it ships.</p></div>
-<div class="book">
- <div class="cal"><h3>Book a 15-minute call</h3><small id="tz">Times shown in your time zone.</small>
-  <div class="slots" role="group" aria-label="Pick a time"><button class="slot" type="button" aria-pressed="false">[Slot 1]</button><button class="slot" type="button" aria-pressed="false">[Slot 2]</button><button class="slot" type="button" aria-pressed="false">[Slot 3]</button><button class="slot" type="button" aria-pressed="false">[Slot 4]</button></div>
-  <a class="btn btn-primary" href="{{R}}book.html" data-track="book_call" data-detail="{src}-final">Pick a time</a>
-  <p style="margin:14px 0 0"><small>Placeholder: the booking calendar embed (Calendly or similar) goes here. [booking link]</small></p></div>
- <div class="wa-box"><h3>Prefer chat?</h3><p>Message us on WhatsApp. We reply with the price range for your case.</p><a class="btn btn-wa" href="{WA}?text=Hi%20Brandsload%2C%20I%20came%20from%20{src}" data-track="whatsapp" data-detail="{src}-final">{ICON["wa"]} Message us on WhatsApp</a></div>
-</div></div></section>'''
+    return f'''<section class="ink section cta" id="book" data-c3d="book"><div class="wrap two">
+ <div class="rv"><span class="label" data-n="{"07" if src == "home" else "—"}">Book a call</span><h2>Let’s talk about <em>your project.</em></h2>
+  <p class="sub">15 minutes, no pitch deck. You leave knowing what it costs and how fast it ships.</p>
+  <p class="ctas"><a class="btn btn-line" href="{WA}?text=Hi%20Brandsload%2C%20I%20came%20from%20{src}" data-track="whatsapp" data-detail="{src}-final">Message us on WhatsApp {ARR}</a></p></div>
+ <div class="panel rv"><span class="label">15-minute call</span><h3>Pick a time</h3><p class="sub"><small id="tz">Times shown in your time zone.</small></p><hr>
+  <a class="btn btn-white" href="{{R}}book.html" data-track="book_call" data-detail="{src}-final">Book a 15-minute call {ARR}</a></div>
+</div></section>'''
 
 def work_cards():
     out = ""
@@ -317,43 +314,73 @@ def process(src):
 # ---------------- Pages ----------------
 def home():
     demos = visuals.demos()
+    def row(text, src):
+        return f'<div class="srow"><span>{text}</span><a class="btn btn-maroon" href="{{R}}book.html" data-track="book_call" data-detail="{src}">Book a call {ARR}</a></div>'
+    cards = ""
+    for s in SERVICES:
+        unit = f" {s['unit']}" if s["unit"] else ""
+        price = f'<span class="price num">{s["price"]}{unit}</span>' if HOME_PRICES else '<span class="price">See details</span>'
+        cards += (f'<a class="svc" href="{{R}}services/{s["slug"]}.html" data-track="service_card" data-detail="{s["slug"]}">'
+                  f'<span class="cat">{s["group"]}</span>{ARR}<h3>{html.escape(s["name"])}</h3><p>{s["desc"]}</p>'
+                  f'<span class="meta">{price}<span class="chip num">{s["time"]}</span></span></a>')
+    works = ""
+    for i, (n, d, c) in enumerate(WORK, 1):
+        works += (f'<a class="wk" href="https://{d}" target="_blank" rel="noopener" data-track="work_card" data-detail="{d}"><span class="n num">0{i}</span>'
+                  f'<span><b>{n}</b><small>{c}</small></span><span class="dom">{d}</span>{ARR}<span class="sr">Opens in a new tab</span></a>')
     body = f'''
-<section class="hero"><div class="blob" aria-hidden="true"></div><div class="wrap hero-grid"><span class="fl fl-1" aria-hidden="true"></span><span class="fl fl-2" aria-hidden="true"></span><span class="fl fl-3" aria-hidden="true"></span><span class="fl fl-4" aria-hidden="true"></span>
- <div>
- <h1>Build smarter. <span class="hl">Grow faster.</span></h1>
- <p class="lead">AI-powered digital solutions for ambitious businesses. Six fixed-price services, shipped in 5 to 30 days.</p>
- <div class="ctas"><a class="btn btn-primary" href="{{R}}book.html" data-track="book_call" data-detail="hero">Book a 15-minute call</a><a class="btn btn-ghost" href="{{R}}pricing.html" data-track="see_prices" data-detail="hero">See prices</a></div>
- <div class="strip"><span>AI-native technology agency</span><span>Agency since 2012</span><span>Founders of Komrz</span><span>Prices published</span></div></div>
- <div class="parcel rv" data-hero3d>
-  <img class="p-img" src="{{A}}assets/hero/poster.webp" width="900" height="900" alt="A laptop showing the Brandsload website" fetchpriority="high"></div>
-</div>
- <div class="wrap ill-strip">{ill("hero_deco")}</div></section>
-
-<div class="ticker" aria-hidden="true"><div class="ticker-track"><span>AI-native technology agency</span><span>Prices published</span><span>Fixed quote in 48 hours</span><span>Build with weekly demos</span><span>Founders of Komrz</span><span>15-minute call</span><span>AI-native technology agency</span><span>Prices published</span><span>Fixed quote in 48 hours</span><span>Build with weekly demos</span><span>Founders of Komrz</span><span>15-minute call</span><span>AI-native technology agency</span><span>Prices published</span><span>Fixed quote in 48 hours</span><span>Build with weekly demos</span><span>Founders of Komrz</span><span>15-minute call</span><span>AI-native technology agency</span><span>Prices published</span><span>Fixed quote in 48 hours</span><span>Build with weekly demos</span><span>Founders of Komrz</span><span>15-minute call</span></div></div>
-
-<section class="section" id="services"><div class="wrap">
- <div class="shead rv"><h2>Six services. One price each.</h2><p>Open a service to see its price and delivery time.</p></div>
- {service_cards()}
- <p style="margin-top:32px"><a class="btn btn-ghost svc-all" href="{{R}}pricing.html" data-track="all_pricing" data-detail="home-services">Compare all prices {ICON["arrow"]}</a></p>
+<section class="ink hero-ed" data-c3d="hero"><div class="wrap">
+ <div class="hero-grid2">
+  <div><span class="label" data-n="—">AI-native technology agency</span>
+   <h1>Build smarter. <em>Grow faster.</em></h1>
+   <p class="lead">AI-powered digital solutions for ambitious businesses. Six fixed-price services, shipped in 5 to 30 days.</p>
+   <div class="ctas"><a class="btn btn-tan" href="{{R}}book.html" data-track="book_call" data-detail="hero">Book a 15-minute call {ARR}</a><a class="btn btn-line" href="{{R}}pricing.html" data-track="see_prices" data-detail="hero">See prices</a></div></div>
+  <div class="lab" data-lab aria-hidden="true"><i class="lt tl" data-t="BRANDSLOAD / 01"></i><i class="lt bl" data-t="KOMRZ STOREFRONT"></i><i class="lt br" data-t="3D"></i>
+   <div class="lab-art"><div class="plates"><b></b><b></b><b></b></div><div class="shop"><u></u><div><span></span><p><s></s><s></s><em></em></p></div></div><div class="assist"><s></s><s></s><s></s></div></div></div>
+ </div>
+ <div class="hstrip"><span>Founders of Komrz</span><span>Agency since 2012</span><span>Prices published</span><span>Fixed quote in 48 hours</span></div>
 </div></section>
 
-<section class="band on-band section" id="venture"><div class="wrap vs-grid">
- <div><h2>From Idea to Startup in 30 Days.</h2>
- <p class="lead">You bring the idea. We bring the technology, product experience and execution.</p>
- <ul class="incl" style="margin:28px 0">{"".join(f"<li>{i}</li>" for i in VENTURE["incl"])}</ul>
- <a class="btn btn-primary" href="{{R}}venture-studio.html" data-track="start_idea" data-detail="home-venture">Start your idea</a></div>
- <div class="vs-art">{ill("venture", "ill-venture")}<div class="chips" style="margin-top:16px"><span class="chip num">{ICON["clock"]}Delivered in {VENTURE["time"]}</span><span class="stamp">Venture Studio, for entrepreneurs</span></div></div>
+<section class="section" id="services" data-c3d="services"><div class="wrap">
+ <div class="shead rv"><span class="label" data-n="01">Services</span><h2>Choose what to build next.</h2><p class="sub">Six services with upfront pricing and clear delivery timelines.</p></div>
+ <div class="svcs rv">{cards}</div>
+ {row("Not sure which service fits your project?", "home-services")}
 </div></section>
 
-<section class="section" id="demos"><div class="wrap">
- <div class="shead rv"><h2>Try it before you book.</h2><p>Three small demos of what we build. Each one starts by itself as you reach it.</p></div>
+<section class="ink section vs" id="venture" data-c3d="venture"><div class="wrap two">
+ <div class="rv"><span class="label" data-n="02">Venture Studio</span><h2>From Idea to Startup <em>in 30 Days.</em></h2>
+  <p class="sub">You bring the idea. We bring the technology, product experience and execution.</p>
+  <div class="chips2">{('<span class="chip"><small>Starting from</small> <b class="num">' + VENTURE["price"] + '</b></span>') if HOME_PRICES else ""}<span class="chip num">Delivered in {VENTURE["time"]}</span></div>
+  <p class="ctas"><a class="btn btn-white" href="{{R}}venture-studio.html" data-track="start_idea" data-detail="home-venture">Start your idea {ARR}</a><a class="tlink" href="{{R}}services/rapid-mvp.html" data-track="cross_link" data-detail="home-venture-mvp">Only need the build? {ARR}</a></p></div>
+ <div class="incl2 rv"><span class="label">What you get</span><ol>{"".join(f"<li>{i}</li>" for i in VENTURE["incl"])}</ol></div>
+</div></section>
+
+<section class="section beige" id="demos" data-c3d="demos"><div class="wrap">
+ <div class="shead rv"><span class="label" data-n="03">Live demos</span><h2>See it in action.</h2><p class="sub">Three small demos of what we build. Each one starts by itself as you reach it.</p></div>
  {demos}
+ {row("Want to see how this would work for your business?", "home-demos")}
 </div></section>
 
-<section class="section" id="work" style="background:var(--bg-2)"><div class="wrap">
- <div class="shead rv"><h2>Built by people who build.</h2><p>Our founders run these companies. Each card opens the live site.</p></div>
- <div class="work-grid">{work_cards()}</div>
- <p style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px"><a class="btn btn-ghost" href="{{R}}work.html" data-track="view_work" data-detail="home">View all work {ICON["arrow"]}</a><a class="btn btn-primary" href="{{R}}book.html" data-track="book_call" data-detail="founders">Book a call</a></p>
+<section class="section" id="work" data-c3d="work"><div class="wrap">
+ <div class="shead rv"><span class="label" data-n="04">Work</span><h2>Selected work.</h2><p class="sub">Our founders run these companies. Each card opens the live site.</p></div>
+ <div class="wks rv">{works}</div>
+ <div class="srow"><a class="tlink" href="{{R}}work.html" data-track="view_work" data-detail="home">View all work {ARR}</a><a class="btn btn-maroon" href="{{R}}book.html" data-track="book_call" data-detail="home-work">Book a call {ARR}</a></div>
+</div></section>
+
+<section class="section beige" id="process" data-c3d="process"><div class="wrap">
+ <div class="shead rv"><span class="label" data-n="05">Process</span><h2>How we work.</h2><p class="sub">Start with a short conversation. Know the cost before we build.</p></div>
+ <div class="psteps rv">
+  <div class="pst"><span class="n num">01</span><h3>15-minute call</h3><p>Tell us what you need. We tell you honestly if we can do it.</p></div>
+  <div class="pst"><span class="n num">02</span><h3>Fixed quote in 48 hours</h3><p>One price, one timeline, in writing. No surprises later.</p></div>
+  <div class="pst"><span class="n num">03</span><h3>Build with weekly demos</h3><p>You see working progress every week, not at the end.</p></div></div>
+ {row("Start with a 15-minute conversation.", "home-process")}
+</div></section>
+
+<section class="section" id="founders" data-c3d="founders"><div class="wrap">
+ <div class="two"><div class="rv"><span class="label" data-n="06">About</span><h2>Meet the founders of Komrz.</h2>
+  <p class="sub">Brandsload is an AI-native technology agency. Our founders also run Komrz, the commerce platform built for modern brands.</p>
+  <p class="ctas"><a class="tlink" href="{{R}}about.html" data-track="about" data-detail="home">About and founders {ARR}</a></p></div>
+  <ol class="facts rv"><li>Prices and timelines are published, not hidden behind a quote.</li><li>Projects ship in 5 to 30 days.</li><li>The founders also run Komrz.</li><li>Operating since 2012</li></ol></div>
+ {row("Talk directly with the team that will build your project.", "home-founders")}
 </div></section>
 {final_cta("home")}'''
     ld = [{"@context": "https://schema.org", "@type": "Organization", "name": "Brandsload", "url": BASE, "logo": BASE + "assets/app-icon-512.png", "slogan": "Build smarter. Grow faster."},
@@ -527,11 +554,10 @@ def security_files():
     nginx, Apache or a CDN rule if you host elsewhere. The CSP hash must match the one inline theme script."""
     import hashlib, base64
     h = open(os.path.join(OUT, "index.html"), encoding="utf-8").read()
-    m = re.search(r"<script>(try\{var t=localStorage.*?)</script>", h, re.S)
-    sha = base64.b64encode(hashlib.sha256(m.group(1).encode("utf-8")).digest()).decode()
-    csp = ("default-src 'self'; script-src 'self' 'sha256-%s'; style-src 'self' 'unsafe-inline'; "
+    assert "<script>" not in h, "inline script found: add its hash to the CSP"
+    csp = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
            "font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; "
-           "base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests") % sha
+           "base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests")
     lines = ["/*", "  Content-Security-Policy: " + csp, "  Strict-Transport-Security: max-age=31536000",
              "  X-Content-Type-Options: nosniff", "  Referrer-Policy: strict-origin-when-cross-origin",
              "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",

@@ -8,3 +8,7 @@ __pycache__/
 .impeccable/brief-home.md
 .impeccable/config.local.json
 .illus-work/
+designs/
+.designs/
+figma-export/
+site/assets/vendor/gsap/
