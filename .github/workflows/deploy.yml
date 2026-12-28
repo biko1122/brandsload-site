@@ -1,0 +1,55 @@
+# Deploys to our own server (AWS Lightsail):
+#   push to main    -> production
+#   push to staging -> staging (password protected)
+# Server side: /usr/local/bin/deploy-release (keeps 5 versions, instant switch).
+name: deploy
+
+on:
+  push:
+    branches: [main, staging]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  APP: brandsload     # folder name on the server
+  TYPE: static        # static | node
+  SITE_DIR: site      # the built site is committed in site/ (python build.py regenerates it)
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build (only if the repo has package.json)
+        run: |
+          if [ -f package.json ]; then
+            npm ci
+            npm test --if-present
+            npm run build --if-present
+          else
+            echo "Plain static site, nothing to build."
+          fi
+
+      - name: Package
+        run: |
+          test -f "$SITE_DIR/index.html" || { echo "No index.html in $SITE_DIR"; exit 1; }
+          tar czf /tmp/release.tgz -C "$SITE_DIR" --exclude=./.git --exclude=./.github --exclude=./node_modules .
+
+      - name: Ship and switch
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.SERVER_KNOWN_HOSTS }}
+          HOST: ${{ secrets.SERVER_HOST }}
+          ENV_NAME: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          F="$APP-$ENV_NAME-${GITHUB_SHA::7}.tgz"
+          scp -i ~/.ssh/id /tmp/release.tgz "deploy@$HOST:incoming/$F"
+          ssh -i ~/.ssh/id "deploy@$HOST" "deploy-release $APP $ENV_NAME ~/incoming/$F $TYPE"
